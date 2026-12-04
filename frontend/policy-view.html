@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .kv .k { font-size:12px; color:var(--muted); font-weight:600; }
+    .kv .v { background:#f6f8fb; border:1px solid var(--border-soft); border-radius:7px; padding:9px 11px; margin-top:5px; min-height:38px; }
+    .plan-pills { display:flex; gap:8px; margin-bottom:16px; }
+    .plan-pill { padding:7px 14px; border-radius:7px; border:1px solid var(--border); cursor:pointer; font-weight:600; font-size:13px; }
+    .plan-pill.active { background:var(--brand-light); border-color:var(--brand); color:var(--brand); }
+    @media (max-width:900px){ .kv{ grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const id = qs('id');
+    renderChrome('portfolio', 'Policy');
+    const content = document.getElementById('page-content');
+    let P = null, risks = [], members = [], installments = [], ends = [], claims = [];
+    let tab = 'overview', plan = 0;
+
+    (async () => {
+      P = await api('/api/policies/' + id);
+      [risks, members, installments, ends, claims] = await Promise.all([
+        api('/api/policies/' + id + '/risks'),
+        api('/api/policies/' + id + '/members'),
+        api('/api/policies/' + id + '/installments'),
+        api('/api/endorsements?policy_id=' + id),
+        api('/api/claims?policy_id=' + id),
+      ]);
+      render();
+    })();
+
+    const f = (v) => (v == null || v === '') ? '—' : v;
+    const yn = (v) => v ? 'Yes' : 'No';
+
+    function render() {
+      content.innerHTML = `
+        <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div><strong style="font-size:16px">${f(P.policy_ref || P.policy_number)}</strong>
+            <span class="muted"> · ${f(P.product)} · ${f(P.insurer)} · ${fmtDate(P.inception_date)} – ${fmtDate(P.expiry_date)}</span><br>
+            <span class="muted">${f(P.insured_name)} · ${P.policy_number}${P.source_opportunity ? ' · Source Opportunity: ' + P.source_opportunity : ''}</span></div>
+          <div class="spacer"></div>
+          <a class="btn secondary" href="portfolio.html">← Back to Policies</a>
+          <a class="btn secondary" href="policy-form.html?id=${id}">✎ Edit</a>
+          <button class="btn" onclick="place()">✔ Place Policy</button>
+        </div></div>
+
+        <div class="tabs">
+          ${['overview|Overview','risks|Covered Risks '+badgeN(risks.length),'members|Members','payment|Payment & Installments '+badgeN(installments.length),'endorsements|Endorsements','claims|Claims']
+            .map(t=>{const [k,l]=t.split('|'); return `<div class="tab" data-tab="${k}">${l}</div>`;}).join('')}
+        </div>
+        <div id="tabbody"></div>`;
+      document.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.dataset.tab; paint(); });
+      paint();
+    }
+    function badgeN(n) { return n ? `<span class="badge draft">${n}</span>` : ''; }
+
+    function paint() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      const b = document.getElementById('tabbody');
+      if (tab === 'overview') b.innerHTML = overview();
+      else if (tab === 'risks') { b.innerHTML = risksTab(); wirePlans(); }
+      else if (tab === 'members') b.innerHTML = membersTab();
+      else if (tab === 'payment') b.innerHTML = paymentTab();
+      else if (tab === 'endorsements') b.innerHTML = endsTab();
+      else if (tab === 'claims') b.innerHTML = claimsTab();
+    }
+
+    function overview() {
+      return `<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+        <div class="card"><div class="card-head">Policy Overview <a class="btn sm secondary" href="policy-form.html?id=${id}">✎ Edit</a></div>
+          <div class="card-body"><div class="kv">
+            <div><div class="k">Insurer</div><div class="v">${f(P.insurer)}</div></div>
+            <div><div class="k">Policy Ref</div><div class="v">${f(P.policy_ref)}</div></div>
+            <div><div class="k">Line of Business</div><div class="v">${f(P.product)}</div></div>
+            <div><div class="k">Policy Type</div><div class="v">${f(P.policy_type)}</div></div>
+            <div><div class="k">Issue Date</div><div class="v">${fmtDate(P.issue_date) || '—'}</div></div>
+            <div><div class="k">Date of Supply</div><div class="v">${fmtDate(P.date_of_supply) || '—'}</div></div>
+            <div><div class="k">Inception Date</div><div class="v">${fmtDate(P.inception_date)}</div></div>
+            <div><div class="k">Expiry Date</div><div class="v">${fmtDate(P.expiry_date)}</div></div>
+            <div><div class="k">Ex-Gratia Fund</div><div class="v">${yn(P.ex_gratia_fund)}</div></div>
+            <div><div class="k">Branch</div><div class="v">${f(P.branch)}</div></div>
+            <div><div class="k">Is Reverse Flow</div><div class="v">${yn(P.is_reverse_flow)}</div></div>
+            <div><div class="k">Status</div><div class="v">${statusBadge(P.status)}</div></div>
+          </div></div></div>
+        <div class="card"><div class="card-head">Insured Entities <span class="muted" style="font-weight:400;font-size:12px">Single Entity Only</span></div>
+          <div class="card-body">
+            <strong>${f(P.insured_name)}</strong><br>
+            <span class="badge approved" style="margin-top:6px;display:inline-block">Primary</span>
+            <p class="muted" style="margin-top:10px">Account Code: ${f(P.account_code)}</p>
+          </div></div>
+      </div>`;
+    }
+
+    function risksTab() {
+      if (!risks.length) return emptyCard('No covered risks recorded for this policy.');
+      const r = risks[plan] || risks[0];
+      return `<div class="card"><div class="card-head">Covered Risks <span class="muted" style="font-weight:400;font-size:12px">Coverage limits, premium breakdown & brokerage for ${P.policy_number}</span></div>
+        <div class="card-body">
+          <div class="plan-pills">${risks.map((x,i)=>`<div class="plan-pill ${i===plan?'active':''}" data-plan="${i}">${x.plan_name}</div>`).join('')}</div>
+          <div class="kv">
+            <div><div class="k">Category</div><div class="v">${f(r.category)}</div></div>
+            <div><div class="k">Number of Lives</div><div class="v">${f(r.number_of_lives)}</div></div>
+            <div><div class="k">Subline of Business</div><div class="v">${f(r.subline_of_business)}</div></div>
+            <div><div class="k">Sum Insured / Limit</div><div class="v">${r.sum_insured != null ? money(r.sum_insured) : '—'}</div></div>
+            <div><div class="k">Deductible</div><div class="v">${f(r.deductible)}</div></div>
+            <div><div class="k">Coinsurance</div><div class="v">${f(r.coinsurance)}</div></div>
+            <div><div class="k">Network</div><div class="v">${f(r.network)}</div></div>
+          </div>
+          <p class="muted" style="margin:18px 0 8px;font-weight:600;letter-spacing:.4px">PREMIUM</p>
+          <div class="kv">
+            <div><div class="k">Taxable</div><div class="v">${money(r.taxable, P.currency)}</div></div>
+            <div><div class="k">Non Taxable</div><div class="v">${money(r.non_taxable, P.currency)}</div></div>
+            <div><div class="k">VAT Type</div><div class="v">${f(r.vat_type)}</div></div>
+            <div><div class="k">VAT Amount</div><div class="v">${money(r.vat_amount, P.currency)}</div></div>
+            <div><div class="k">Total Payable</div><div class="v"><strong>${money(r.total_payable, P.currency)}</strong></div></div>
+          </div>
+        </div></div>`;
+    }
+    function wirePlans() { document.querySelectorAll('[data-plan]').forEach(el => el.onclick = () => { plan = +el.dataset.plan; paint(); }); }
+
+    function membersTab() {
+      const rows = members.map(m => `<tr>
+        <td>${f(m.employee_id)}</td><td>${[m.first_name,m.middle_name,m.last_name].filter(Boolean).join(' ')}</td>
+        <td>${f(m.relation)}</td><td>${fmtDate(m.date_of_birth)||'—'}</td><td>${f(m.emirates_id)}</td>
+        <td>${f(m.category)}</td><td>${f(m.source)}</td><td><span class="badge approved">${f(m.status)}</span></td></tr>`).join('');
+      return `<div class="card"><div class="card-head">Insured Members Census
+          <a class="btn sm" href="member-form.html?policy=${id}">+ Add Member</a></div>
+        <div class="card-body" style="padding:0"><table><thead><tr>
+          <th>Employee ID</th><th>Full Name</th><th>Relation</th><th>Date of Birth</th><th>Emirates ID / UID</th><th>Category</th><th>Source</th><th>Status</th>
+        </tr></thead><tbody>${members.length ? rows : '<tr><td colspan="8" class="muted" style="padding:28px;text-align:center">No insured members enrolled on this Medical policy yet.</td></tr>'}</tbody></table></div></div>`;
+    }
+
+    function paymentTab() {
+      const inst = installments.map(i => `<tr><td>Installment ${i.installment_no}</td><td>${fmtDate(i.ppw_date)||'—'}</td><td>${fmtDate(i.due_date)||'—'}</td><td class="right">${money(i.amount, i.currency)}</td></tr>`).join('');
+      const totalPremium = risks.reduce((s,r)=>s+Number(r.taxable||0)+Number(r.non_taxable||0),0);
+      const totalPayable = risks.reduce((s,r)=>s+Number(r.total_payable||0),0);
+      return `<div class="card" style="margin-bottom:16px"><div class="card-head">Payment & Installment Details</div>
+          <div class="card-body"><div class="kv">
+            <div><div class="k">Invoice Frequency</div><div class="v">${f(P.invoice_frequency)}</div></div>
+            <div><div class="k">Insurer Invoice No</div><div class="v">${f(P.insurer_invoice_no)}</div></div>
+            <div><div class="k">Brokerage Tax Invoice</div><div class="v">${f(P.brokerage_tax_invoice)}</div></div>
+            <div><div class="k">Installments Count</div><div class="v">${f(P.installments_count)}</div></div>
+            <div><div class="k">Total Premium</div><div class="v">${money(totalPremium, P.currency)}</div></div>
+            <div><div class="k">Total Payable</div><div class="v"><strong>${money(totalPayable, P.currency)}</strong></div></div>
+          </div></div></div>
+        <div class="card"><div class="card-head">Installment Schedule (${installments.length})</div>
+          <div class="card-body" style="padding:0"><table><thead><tr><th>Installment #</th><th>PPW Date</th><th>Date</th><th class="right">Amount</th></tr></thead>
+            <tbody>${installments.length ? inst : '<tr><td colspan="4" class="muted" style="padding:18px">No installments.</td></tr>'}</tbody></table></div></div>`;
+    }
+
+    function endsTab() {
+      const rows = ends.map(e => `<tr><td><a href="endorsement-form.html?id=${e.id}">${e.endorsement_number}</a></td>
+        <td>${fmtDate(e.effective_date)}</td><td>${f(e.type_name)}</td><td>${f(e.description)}</td><td>${badge(e.status)}</td></tr>`).join('');
+      return `<div class="card" style="margin-bottom:16px"><div class="card-head">Policy Endorsements
+          <a class="btn" href="endorsement-form.html?policy=${id}&issue=1">+ Issue Endorsement</a></div>
+          <div class="card-body"><div class="kv">
+            <div><div class="k">Invoice Frequency</div><div class="v">${f(P.end_invoice_frequency)}</div></div>
+            <div><div class="k">Invoice Case</div><div class="v">${f(P.end_invoice_case)}</div></div>
+            <div><div class="k">Refund Calculation</div><div class="v">${f(P.end_refund_calc)}</div></div>
+            <div><div class="k">Additional Clause</div><div class="v">${f(P.end_additional_clause)}</div></div>
+          </div></div></div>
+        <div class="card"><div class="card-body" style="padding:0"><table><thead><tr>
+          <th>Endorsement #</th><th>Effective Date</th><th>Type</th><th>Description</th><th>Status</th></tr></thead>
+          <tbody>${ends.length ? rows : '<tr><td colspan="5" class="muted" style="padding:18px">No endorsements recorded for this policy.</td></tr>'}</tbody></table></div></div>`;
+    }
+
+    function claimsTab() {
+      const rows = claims.map(c => `<tr><td><a href="claim-form.html?id=${c.id}">${c.claim_number}</a></td>
+        <td>${fmtDate(c.date_of_loss)}</td><td>${fmtDate(c.reported_date)}</td><td>${f(c.claim_type)}</td><td>${badge(mapClaim(c.status))}</td></tr>`).join('');
+      return `<div class="card"><div class="card-head">Policy Claims
+          <a class="btn" href="claim-form.html?policy=${id}">+ Register Claim Request</a></div>
+        <div class="card-body" style="padding:0"><table><thead><tr>
+          <th>Claim Request #</th><th>Incident Date</th><th>Reported Date</th><th>Request Details</th><th>Status</th></tr></thead>
+          <tbody>${claims.length ? rows : '<tr><td colspan="5" class="muted" style="padding:28px;text-align:center">No claims recorded for this policy.</td></tr>'}</tbody></table></div></div>`;
+    }
+    function mapClaim(s){ return ['approved','settled'].includes(s)?'approved':(s==='rejected'?'rejected':'pending'); }
+
+    function emptyCard(msg) { return `<div class="card"><div class="card-body muted" style="text-align:center;padding:28px">${msg}</div></div>`; }
+    function place() { alert('Place Policy — in the full build this submits the policy to the insurer for placement.'); }
+  </script>
+</body>
+</html>

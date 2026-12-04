@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Endorsement · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+    .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+    .req::after { content:" *"; color:var(--danger); }
+    .sec { font-size:12px; font-weight:700; letter-spacing:.6px; color:var(--brand-700); text-transform:uppercase; margin:18px 0 10px; }
+    .ccy-input { display:flex; } .ccy-input .tag { background:#eef3f9; border:1px solid var(--border); border-right:none; border-radius:8px 0 0 8px; padding:10px 10px; font-size:13px; color:var(--muted); }
+    .ccy-input input { border-radius:0 8px 8px 0; flex:1; }
+    @media (max-width:900px){ .g3,.g4{ grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const id = qs('id');
+    const policyParam = qs('policy');
+    const lobParam = qs('lob');
+    renderChrome(id ? 'end-corporate_risk' : 'end-' + (lobParam || 'corporate_risk'), id ? 'Edit endorsement' : 'Issue New Endorsement');
+    const content = document.getElementById('page-content');
+
+    const SUBTYPES = ['Addition', 'Deletion', 'Addition of Asset', 'Member Addition', 'Member Deletion', 'Wording Change', 'Premium Adjustment', 'Cancellation'];
+    const CARD_STATUS = ['', 'Pending', 'Issued', 'Active', 'Cancelled'];
+    const CURRENCIES = ['USD', 'AED', 'GBP', 'EUR'];
+    let policies = [], types = [], current = null;
+
+    (async () => {
+      [policies, types] = await Promise.all([api('/api/policies'), api('/api/endorsement-types')]);
+      if (id) current = await api('/api/endorsements/' + id);
+      else if (lobParam) { const s = policies.filter(p => p.line_of_business === lobParam); if (s.length) policies = s; }
+      render();
+    })();
+
+    const m = (k, d = '') => (current && current.meta && current.meta[k] != null) ? current.meta[k] : d;
+    const opt = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+
+    function render() {
+      const e = current || {};
+      const defPolicy = e.policy_id || policyParam || (policies[0] && policies[0].id);
+      content.innerHTML = `
+        <div class="card" style="max-width:1040px">
+          <div class="card-head">📄 ${id ? e.endorsement_number : 'Issue New Endorsement'}
+            <span class="muted" style="font-weight:400;font-size:12.5px">Link to a parent policy to pull cover details and define endorsement financial terms</span></div>
+          <div class="card-body">
+            <div class="g3">
+              <div class="field" style="grid-column:1 / 3"><label class="req">Linked Policy</label>
+                <select id="policy_id" style="width:100%">${policies.map(p => `<option value="${p.id}" ${String(p.id) === String(defPolicy) ? 'selected' : ''}>${p.policy_number} — ${p.product} (${p.insurer})</option>`).join('')}</select></div>
+              <div class="field"><label>Endorsement Number</label>
+                <input disabled style="width:100%" value="${id ? e.endorsement_number : ''}" placeholder="Auto-generated (e.g. ENCR-26-0001)"></div>
+
+              <div class="field"><label class="req">Endorsement Sub Type</label><select id="sub_type" style="width:100%">${opt(SUBTYPES, m('sub_type', 'Addition'))}</select></div>
+              <div class="field"><label class="req">Endorsement Type</label><select id="endorsement_class" style="width:100%">${opt(['Financial', 'Non-Financial'], m('endorsement_class', 'Financial'))}</select></div>
+              <div class="field"><label>Endorsement Handler</label><input id="handler" style="width:100%" value="${m('handler')}" placeholder="Select endorsement handler"></div>
+
+              <div class="field"><label>Date of Insurer Notification</label><input id="insurer_notification_date" type="date" style="width:100%" value="${fmtDate(m('insurer_notification_date'))}"></div>
+              <div class="field"><label>Date of Insurer Confirmation</label><input id="insurer_confirmation_date" type="date" style="width:100%" value="${fmtDate(m('insurer_confirmation_date'))}"></div>
+              <div class="field"><label>Insurer Ref Number</label><input id="insurer_ref" style="width:100%" value="${m('insurer_ref')}" placeholder="Enter insurer reference #"></div>
+
+              <div class="field"><label class="req">Endorsement Inception Date</label><input id="inception_date" type="date" style="width:100%" value="${fmtDate(m('inception_date') || e.effective_date)}"></div>
+              <div class="field"><label>Endorsement Expiry Date</label><input id="expiry_date" type="date" style="width:100%" value="${fmtDate(m('expiry_date'))}"></div>
+              <div class="field"><label>Card Status</label><select id="card_status" style="width:100%">${opt(CARD_STATUS, m('card_status'))}</select></div>
+            </div>
+
+            <div class="g4" style="margin-top:4px;background:#f8fafc;border:1px solid var(--border-soft);border-radius:10px;padding:16px">
+              <div class="field" style="margin:0"><label>Endorsement Currency</label><select id="currency" style="width:100%">${opt(CURRENCIES, m('currency', 'USD'))}</select></div>
+              <div class="field" style="margin:0"><label>Premium Taxable</label><div class="ccy-input"><span class="tag" id="c1">USD</span><input id="premium_taxable" type="number" step="0.01" value="${m('premium_taxable', 0)}"></div></div>
+              <div class="field" style="margin:0"><label>VAT</label><div class="ccy-input"><span class="tag" id="c2">USD</span><input id="vat" type="number" step="0.01" value="${m('vat', 0)}"></div></div>
+              <div class="field" style="margin:0"><label>Payable Amount</label><div class="ccy-input"><span class="tag" id="c3">USD</span><input id="payable_amount" type="number" step="0.01" value="${m('payable_amount', 0)}"></div></div>
+            </div>
+
+            <div class="sec">Brokerage</div>
+            <div class="g4" style="align-items:end">
+              <div class="field"><label>Type</label><select id="brokerage_type" style="width:100%">${opt(['Rate', 'Flat'], m('brokerage_type', 'Rate'))}</select></div>
+              <div class="field"><label>Rate (%)</label><input id="brokerage_rate" type="number" style="width:100%" value="${m('brokerage_rate', 10)}"></div>
+              <div class="field"><label>Amount</label><input id="brokerage_amount" type="number" step="0.01" style="width:100%" value="${m('brokerage_amount', 0)}"></div>
+              <div class="field"><label>VAT Type</label><select id="brokerage_vat_type" style="width:100%">${opt(['5%', '0%'], m('brokerage_vat_type', '5%'))}</select></div>
+            </div>
+            <div class="field"><label>Brokerage remarks</label><input id="brokerage_remarks" style="width:100%" value="${m('brokerage_remarks')}" placeholder="Brokerage remarks"></div>
+
+            <div class="g3" style="margin-top:6px">
+              <div class="field"><label>Insurer Invoice No</label><input id="insurer_invoice_no" style="width:100%" value="${m('insurer_invoice_no')}" placeholder="e.g. INV-ZUR-0001"></div>
+              <div class="field"><label>Brokerage Tax Invoice</label><input id="brokerage_tax_invoice" style="width:100%" value="${m('brokerage_tax_invoice')}" placeholder="e.g. BTI-2026-0001"></div>
+            </div>
+            <div class="field"><label>Summary</label><textarea id="summary" rows="3" style="width:100%" placeholder="Enter endorsement summary, asset/limit change, wording modification, or leave blank for None…">${m('summary')}</textarea></div>
+
+            <div class="error hidden" id="err"></div>
+            <div class="toolbar" style="margin-top:8px;border-top:1px solid var(--border);padding-top:14px">
+              <a class="btn secondary" href="endorsements.html?lob=${lobParam || 'corporate_risk'}">✕ Cancel</a>
+              <div class="spacer"></div>
+              <button class="btn" id="save">${id ? 'Save Endorsement' : 'Create Endorsement'}</button>
+            </div>
+          </div>
+        </div>`;
+      const syncCcy = () => { const c = document.getElementById('currency').value; ['c1', 'c2', 'c3'].forEach(x => document.getElementById(x).textContent = c); };
+      document.getElementById('currency').addEventListener('change', syncCcy); syncCcy();
+      document.getElementById('save').onclick = save;
+    }
+
+    const g = (k) => { const el = document.getElementById(k); return el ? el.value : ''; };
+    function showErr(msg) { const el = document.getElementById('err'); el.textContent = msg; el.classList.remove('hidden'); }
+
+    async function save() {
+      const inception = g('inception_date');
+      if (!inception) return showErr('Endorsement Inception Date is required.');
+      const meta = {
+        sub_type: g('sub_type'), endorsement_class: g('endorsement_class'), handler: g('handler'),
+        insurer_notification_date: g('insurer_notification_date') || null, insurer_confirmation_date: g('insurer_confirmation_date') || null,
+        insurer_ref: g('insurer_ref'), card_status: g('card_status'),
+        inception_date: inception, expiry_date: g('expiry_date') || null, currency: g('currency'),
+        premium_taxable: Number(g('premium_taxable') || 0), vat: Number(g('vat') || 0), payable_amount: Number(g('payable_amount') || 0),
+        brokerage_type: g('brokerage_type'), brokerage_rate: Number(g('brokerage_rate') || 0), brokerage_amount: Number(g('brokerage_amount') || 0),
+        brokerage_vat_type: g('brokerage_vat_type'), brokerage_remarks: g('brokerage_remarks'),
+        insurer_invoice_no: g('insurer_invoice_no'), brokerage_tax_invoice: g('brokerage_tax_invoice'), summary: g('summary'),
+        members_count: (current && current.meta && current.meta.members_count != null) ? current.meta.members_count : 0,
+      };
+      const body = {
+        policy_id: Number(g('policy_id')), type_id: types[0].id, effective_date: inception,
+        description: g('summary') || meta.sub_type, premium_adjustment: meta.payable_amount,
+        reason: meta.sub_type, meta,
+      };
+      try {
+        if (id) { await api('/api/endorsements/' + id, { method: 'PUT', body: JSON.stringify(body) }); location.href = 'endorsement-view.html?id=' + id; }
+        else {
+          const created = await api('/api/endorsements', { method: 'POST', body: JSON.stringify(Object.assign(body, { status: 'open' })) });
+          location.href = 'endorsement-view.html?id=' + created.id;
+        }
+      } catch (ex) { showErr(ex.message); }
+    }
+  </script>
+</body>
+</html>

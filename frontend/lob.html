@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line of Business · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const LOBS = {
+      motor:            'Motor',
+      corporate_risk:   'Corporate Risk',
+      people_solutions: 'People Solutions',
+    };
+    const lob = qs('lob');
+    if (!LOBS[lob]) { location.href = 'dashboard.html'; }
+    const label = LOBS[lob];
+    renderChrome(lob, label);
+    const content = document.getElementById('page-content');
+
+    (async () => {
+      try {
+        const [sum, ends, pols, claims] = await Promise.all([
+          api('/api/lob/' + lob + '/summary'),
+          api('/api/endorsements?lob=' + lob),
+          api('/api/policies?lob=' + lob),
+          api('/api/claims?lob=' + lob),
+        ]);
+        content.innerHTML = `
+          <div class="toolbar">
+            <h2 style="margin:0;font-size:18px">${label} <span class="muted" style="font-weight:400">— line of business</span></h2>
+            <div class="spacer"></div>
+            <a class="btn secondary" href="policy-form.html?lob=${lob}">+ Add policy</a>
+            <a class="btn" href="endorsement-form.html?lob=${lob}">+ New endorsement</a>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="label">Policies</div><div class="value">${sum.policies}</div></div>
+            <div class="stat"><div class="label">Premium</div><div class="value" style="font-size:22px">${money(sum.premium,'USD')}</div></div>
+            <div class="stat"><div class="label">Endorsements</div><div class="value">${sum.endorsements}</div></div>
+            <div class="stat warn"><div class="label">Pending</div><div class="value">${sum.pending}</div></div>
+            <div class="stat"><div class="label">Claims</div><div class="value">${sum.claims ?? claims.length}</div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head">Endorsements — ${label}</div>
+            <div class="card-body" style="padding:0">
+              <table><thead><tr>
+                <th>Number</th><th>Insured</th><th>Type</th><th>Effective</th><th>Status</th><th class="right">Premium Adj.</th>
+              </tr></thead><tbody>${ends.length ? ends.map(endRow).join('')
+                : '<tr><td colspan="6" class="muted" style="padding:18px">No endorsements in this line.</td></tr>'}</tbody></table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head">Policies — ${label}</div>
+            <div class="card-body" style="padding:0">
+              <table><thead><tr>
+                <th>Policy No.</th><th>Insured</th><th>Product</th><th>Insurer</th><th>Status</th><th class="right">Premium</th>
+              </tr></thead><tbody>${pols.length ? pols.map(polRow).join('')
+                : '<tr><td colspan="6" class="muted" style="padding:18px">No policies in this line.</td></tr>'}</tbody></table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">Claims — ${label}</div>
+            <div class="card-body" style="padding:0">
+              <table><thead><tr>
+                <th>Claim No.</th><th>Insured</th><th>Type</th><th>Date of loss</th><th>Status</th><th class="right">Claimed</th>
+              </tr></thead><tbody>${claims.length ? claims.map(claimRow).join('')
+                : '<tr><td colspan="6" class="muted" style="padding:18px">No claims in this line.</td></tr>'}</tbody></table>
+            </div>
+          </div>`;
+      } catch (ex) {
+        content.innerHTML = `<div class="card"><div class="card-body error">${ex.message}</div></div>`;
+      }
+    })();
+
+    function endRow(e) {
+      return `<tr>
+        <td><a href="endorsement-form.html?id=${e.id}">${e.endorsement_number}</a></td>
+        <td>${e.insured_name}</td><td>${e.type_name}</td>
+        <td>${fmtDate(e.effective_date)}</td><td>${badge(e.status)}</td>
+        <td class="right">${money(e.premium_adjustment)}</td></tr>`;
+    }
+    function polRow(p) {
+      return `<tr>
+        <td><a href="policy-view.html?id=${p.id}"><strong>${p.policy_number}</strong></a></td>
+        <td>${p.insured_name}</td><td>${p.product}</td><td>${p.insurer}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td class="right">${money(p.premium, p.currency)}</td></tr>`;
+    }
+    function claimRow(c) {
+      const b = ['approved', 'settled'].includes(c.status) ? 'approved' : c.status === 'rejected' ? 'rejected' : 'pending';
+      return `<tr>
+        <td><a href="claim-form.html?id=${c.id}"><strong>${c.claim_number}</strong></a></td>
+        <td>${c.insured_name}</td><td>${c.claim_type || ''}</td>
+        <td>${fmtDate(c.date_of_loss)}</td>
+        <td><span class="badge ${b}">${c.status}</span></td>
+        <td class="right">${money(c.amount_claimed)}</td></tr>`;
+    }
+  </script>
+</body>
+</html>

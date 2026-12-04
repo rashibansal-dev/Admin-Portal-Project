@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approvals · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const user = requireAuth();
+    renderChrome('approvals', 'Approvals');
+    const content = document.getElementById('page-content');
+    const canApprove = ['approver', 'admin'].includes(user.role);
+
+    content.innerHTML = `
+      ${canApprove ? '' : '<div class="card" style="margin-bottom:16px"><div class="card-body muted">You are signed in as an agent. Approvers (e.g. <strong>bchen</strong>) can action these items; you can review them here.</div></div>'}
+      <div class="card">
+        <div class="card-head">Pending approval <span class="muted" id="count"></span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr>
+              <th>Number</th><th>Policy</th><th>Insured</th><th>Type</th>
+              <th>Effective</th><th class="right">Premium Adj.</th><th class="right">Action</th>
+            </tr></thead>
+            <tbody id="rows"><tr><td colspan="7" class="muted" style="padding:18px">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>`;
+
+    const rows = document.getElementById('rows');
+
+    async function load() {
+      try {
+        const list = await api('/api/endorsements?status=pending');
+        document.getElementById('count').textContent = list.length ? `— ${list.length} item(s)` : '';
+        rows.innerHTML = list.length ? list.map(rowHtml).join('')
+          : `<tr><td colspan="7" class="muted" style="padding:18px">Nothing awaiting approval. 🎉</td></tr>`;
+        bind();
+      } catch (ex) {
+        rows.innerHTML = `<tr><td colspan="7" class="error" style="padding:18px">${ex.message}</td></tr>`;
+      }
+    }
+
+    function rowHtml(e) {
+      return `<tr>
+        <td><a href="endorsement-form.html?id=${e.id}">${e.endorsement_number}</a></td>
+        <td>${e.policy_number}</td><td>${e.insured_name}</td><td>${e.type_name}</td>
+        <td>${fmtDate(e.effective_date)}</td>
+        <td class="right">${money(e.premium_adjustment)}</td>
+        <td class="right">${canApprove
+          ? `<button class="btn sm danger" data-reject="${e.id}">Reject</button>
+             <button class="btn sm ok" data-approve="${e.id}">Approve</button>`
+          : '<span class="badge pending">pending</span>'}</td>
+      </tr>`;
+    }
+
+    function bind() {
+      document.querySelectorAll('[data-approve]').forEach(b =>
+        b.onclick = () => decide(b.dataset.approve, 'approve'));
+      document.querySelectorAll('[data-reject]').forEach(b =>
+        b.onclick = () => decide(b.dataset.reject, 'reject'));
+    }
+
+    async function decide(id, action) {
+      try {
+        await api('/api/endorsements/' + id + '/' + action, { method: 'POST' });
+        load();
+      } catch (ex) {
+        rows.insertAdjacentHTML('beforebegin', `<div class="error" style="padding:8px">${ex.message}</div>`);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

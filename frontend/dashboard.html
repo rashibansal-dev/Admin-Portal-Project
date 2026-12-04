@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    renderChrome('dashboard', 'Dashboard');
+    const content = document.getElementById('page-content');
+
+    (async () => {
+      try {
+        const [ends, claims] = await Promise.all([
+          api('/api/endorsements'),
+          api('/api/claims'),
+        ]);
+        const unprocEnds = ends.filter(e => ['draft', 'pending', 'request', 'open'].includes(e.status));
+        const unprocClaims = claims.filter(c => ['open', 'under_review'].includes(c.status));
+
+        content.innerHTML = `
+          <div class="card" style="margin-bottom:22px"><div class="card-body" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:22px">Executive Broking Overview</h2>
+              <p class="muted" style="margin:0">Recently created insurance policies and pending endorsement and claim requests</p>
+            </div>
+            <div class="spacer"></div>
+            <a class="btn" href="entity-form.html">+ New Entity</a>
+          </div></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div class="card">
+              <div class="card-head">
+                <div>📄 Unprocessed Endorsements<br><span class="muted" style="font-weight:400;font-size:12px">Showing ${unprocEnds.length} of ${unprocEnds.length} pending requests</span></div>
+                <a class="btn sm secondary" href="endorsements.html?lob=corporate_risk">→ View All</a>
+              </div>
+              <div class="card-body" style="padding:0"><table><thead><tr>
+                <th>Endorsement ID</th><th>Entity / Policy</th><th>Effective</th>
+              </tr></thead><tbody>${unprocEnds.length ? unprocEnds.slice(0, 6).map(endRow).join('')
+                : '<tr><td colspan="3" class="muted" style="padding:20px;text-align:center">Nothing pending. 🎉</td></tr>'}</tbody></table></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>⚠️ Unprocessed Claim Requests<br><span class="muted" style="font-weight:400;font-size:12px">Showing ${unprocClaims.length} of ${unprocClaims.length} pending requests</span></div>
+                <a class="btn sm secondary" href="claims.html?lob=corporate_risk">→ View All</a>
+              </div>
+              <div class="card-body" style="padding:0"><table><thead><tr>
+                <th>Claim ID</th><th>Entity / Policy</th><th>Reported</th>
+              </tr></thead><tbody>${unprocClaims.length ? unprocClaims.slice(0, 6).map(claimRow).join('')
+                : '<tr><td colspan="3" class="muted" style="padding:20px;text-align:center">Nothing pending. 🎉</td></tr>'}</tbody></table></div>
+            </div>
+          </div>`;
+      } catch (ex) {
+        content.innerHTML = `<div class="card"><div class="card-body error">${ex.message}</div></div>`;
+      }
+    })();
+
+    function endRow(e) {
+      return `<tr>
+        <td><a href="endorsement-form.html?id=${e.id}"><strong>${e.endorsement_number}</strong></a></td>
+        <td>${e.insured_name}<br><span class="muted" style="font-size:12px">${e.policy_number}</span></td>
+        <td>${fmtDate(e.effective_date)}</td></tr>`;
+    }
+    function claimRow(c) {
+      return `<tr>
+        <td><a href="claim-form.html?id=${c.id}"><strong>${c.claim_number}</strong></a></td>
+        <td>${c.insured_name}<br><span class="muted" style="font-size:12px">${c.policy_number}</span></td>
+        <td>${fmtDate(c.reported_date)}</td></tr>`;
+    }
+  </script>
+</body>
+</html>

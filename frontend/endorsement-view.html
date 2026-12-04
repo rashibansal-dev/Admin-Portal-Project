@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Endorsement · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .kv .k { font-size:12px; color:var(--muted); font-weight:600; }
+    .kv .v { background:#f6f8fb; border:1px solid var(--border-soft); border-radius:7px; padding:9px 11px; margin-top:5px; min-height:38px; }
+    .menu { position:relative; }
+    .menu-list { position:absolute; right:0; top:110%; background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow-lg); min-width:220px; z-index:20; padding:6px; }
+    .menu-list a { display:block; padding:9px 12px; border-radius:7px; color:var(--text); font-weight:500; cursor:pointer; }
+    .menu-list a:hover { background:var(--brand-light); text-decoration:none; }
+    .menu-list a.danger { color:var(--danger); }
+    .req::after { content:" *"; color:var(--danger); }
+    @media (max-width:900px){ .kv{ grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const id = qs('id');
+    renderChrome('end-corporate_risk', 'Endorsement');
+    const content = document.getElementById('page-content');
+    const LOBS = { motor: 'Motor', corporate_risk: 'Corporate Risks', people_solutions: 'People Solutions' };
+    let E = null, P = null, docs = [], folders = [], members = [], tab = 'overview', menuOpen = false;
+
+    (async () => {
+      E = await api('/api/endorsements/' + id);
+      [P, docs, folders] = await Promise.all([
+        api('/api/policies/' + E.policy_id),
+        api('/api/endorsements/' + id + '/documents'),
+        api('/api/endorsements/' + id + '/folders'),
+      ]);
+      members = await api('/api/policies/' + E.policy_id + '/members');
+      renderChrome('end-' + (E.line_of_business || 'corporate_risk'), 'Endorsement');
+      render();
+    })();
+
+    const m = (k) => (E.meta && E.meta[k] != null && E.meta[k] !== '') ? E.meta[k] : null;
+    const f = (v) => (v == null || v === '') ? '—' : v;
+    const cur = () => m('currency') || 'USD';
+    const amt = (v) => v != null ? cur() + ' ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+
+    function render() {
+      const sub = m('sub_type') || E.type_name;
+      const cls = m('endorsement_class') || 'Financial';
+      content.innerHTML = `
+        <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:20px">📄 Endorsement: ${E.endorsement_number}</h2>${statusBadge(E.status)}</div>
+            <p class="muted" style="margin:4px 0 0">${E.policy_number} · ${P.product} · ${E.insured_name} · Effective: ${fmtDate(E.effective_date)}</p>
+          </div>
+          <div class="spacer"></div>
+          <a class="btn secondary" href="endorsements.html?lob=${E.line_of_business}">← Back to Endorsements</a>
+          <div class="menu"><button class="btn secondary" id="menu-btn">⋮</button>
+            <div class="menu-list hidden" id="menu-list">
+              <a onclick="setStatus('open')">🕐 Set Status: Open</a>
+              <a onclick="setStatus('pending_client')">🕐 Set Status: Pending Client</a>
+              <a onclick="setStatus('pending_insurer')">🕐 Set Status: Pending Insurer</a>
+              <a onclick="setStatus('pending_broker')">🕐 Set Status: Pending Broker</a>
+              <a onclick="setStatus('in_billing')">$ Set Status: In Billing</a>
+              <a onclick="setStatus('placed')">✔ Place Endorsement</a>
+              <a class="danger" onclick="setStatus('cancelled')">✕ Cancel Endorsement</a>
+            </div></div>
+        </div></div>
+
+        <div class="tabs">
+          <div class="tab" data-tab="overview">Overview</div>
+          <div class="tab" data-tab="members">Members</div>
+          <div class="tab" data-tab="documents">Documents${docs.length ? ' <span class="badge draft">' + docs.length + '</span>' : ''}</div>
+        </div>
+        <div id="tb"></div>`;
+
+      document.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.dataset.tab; paint(); });
+      const mb = document.getElementById('menu-btn');
+      mb.onclick = (e) => { e.stopPropagation(); menuOpen = !menuOpen; document.getElementById('menu-list').classList.toggle('hidden', !menuOpen); };
+      document.body.onclick = () => { menuOpen = false; const ml = document.getElementById('menu-list'); if (ml) ml.classList.add('hidden'); };
+      paint();
+    }
+
+    function paint() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      const b = document.getElementById('tb');
+      if (tab === 'overview') b.innerHTML = overview();
+      else if (tab === 'members') b.innerHTML = membersTab();
+      else { b.innerHTML = documentsTab(); bindDocs(); }
+    }
+
+    function overview() {
+      const sub = m('sub_type') || E.type_name;
+      return `<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+        <div class="card"><div class="card-head">📄 Endorsement Overview <a class="btn sm secondary" href="endorsement-form.html?id=${id}">✎ Edit</a></div>
+          <div class="card-body">
+            <div class="kv">
+              <div><div class="k">Endorsement Sub Type</div><div class="v">${f(sub)}</div></div>
+              <div><div class="k">Endorsement Type</div><div class="v">${f(m('endorsement_class') || 'Financial')}</div></div>
+              <div><div class="k">Endorsement Inception Date</div><div class="v">${fmtDate(m('inception_date') || E.effective_date) || '—'}</div></div>
+              <div><div class="k">Endorsement Expiry Date</div><div class="v">${fmtDate(m('expiry_date')) || '—'}</div></div>
+              <div><div class="k">Endorsement Currency</div><div class="v">${cur()}</div></div>
+              <div><div class="k">Premium Taxable</div><div class="v">${amt(m('premium_taxable'))}</div></div>
+              <div><div class="k">VAT</div><div class="v">${amt(m('vat'))}</div></div>
+              <div><div class="k">Payable Amount</div><div class="v"><strong>${amt(m('payable_amount'))}</strong></div></div>
+              <div><div class="k">Insurer Invoice No</div><div class="v">${f(m('insurer_invoice_no'))}</div></div>
+              <div><div class="k">Brokerage Tax Invoice</div><div class="v">${f(m('brokerage_tax_invoice'))}</div></div>
+              <div><div class="k">Date of Insurer Notification</div><div class="v">${fmtDate(m('insurer_notification_date')) || '—'}</div></div>
+              <div><div class="k">Date of Insurer Confirmation</div><div class="v">${fmtDate(m('insurer_confirmation_date')) || '—'}</div></div>
+              <div><div class="k">Insurer Ref Number</div><div class="v">${f(m('insurer_ref'))}</div></div>
+              <div><div class="k">Card Status</div><div class="v">${f(m('card_status'))}</div></div>
+            </div>
+            <p class="muted" style="margin:18px 0 8px;font-weight:600;letter-spacing:.4px">BROKERAGE</p>
+            <div class="kv">
+              <div><div class="k">Type</div><div class="v">${f(m('brokerage_type') || 'Rate')}</div></div>
+              <div><div class="k">Rate (%)</div><div class="v">${f(m('brokerage_rate'))}</div></div>
+              <div><div class="k">Created Date</div><div class="v">${fmtDate(E.created_at) || '—'}</div></div>
+              <div><div class="k">Created By</div><div class="v">#${f(E.created_by)}</div></div>
+            </div>
+          </div></div>
+        <div class="card"><div class="card-head">🛡️ Linked Policy</div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <a href="policy-view.html?id=${P.id}" style="font-size:16px;font-weight:700">${P.policy_number}</a>${statusBadge(P.status)}</div>
+            <div class="kv" style="grid-template-columns:1fr 1fr;margin-top:14px">
+              <div><div class="k">Policy Holder</div><div class="v">${P.insured_name}</div></div>
+              <div><div class="k">Policy Ref</div><div class="v">${f(P.policy_ref)}</div></div>
+              <div><div class="k">Line of Business</div><div class="v">${P.product}</div></div>
+              <div><div class="k">Annual Premium</div><div class="v"><strong>${money(P.premium, P.currency)}</strong></div></div>
+              <div class="full"><div class="k">Period</div><div class="v">${fmtDate(P.inception_date)} – ${fmtDate(P.expiry_date)}</div></div>
+            </div>
+          </div></div>
+      </div>`;
+    }
+
+    function membersTab() {
+      return `<div class="card"><div class="card-head">Members on this endorsement <span class="muted" style="font-weight:400;font-size:12px">(from linked policy census)</span></div>
+        <div class="card-body" style="padding:0"><table><thead><tr>
+          <th>Employee ID</th><th>Full Name</th><th>Relation</th><th>Date of Birth</th><th>Category</th><th>Status</th>
+        </tr></thead><tbody>${members.length ? members.map(x => `<tr>
+          <td>${f(x.employee_id)}</td><td>${[x.first_name, x.middle_name, x.last_name].filter(Boolean).join(' ')}</td>
+          <td>${f(x.relation)}</td><td>${fmtDate(x.date_of_birth) || '—'}</td><td>${f(x.category)}</td>
+          <td><span class="badge approved">${f(x.status)}</span></td></tr>`).join('')
+          : '<tr><td colspan="6" class="muted" style="padding:24px;text-align:center">No members linked.</td></tr>'}</tbody></table></div></div>`;
+    }
+
+    let docQ = '', docType = '';
+    const sizeFmt = (kb) => kb == null ? '—' : (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB');
+    function docRow(d) {
+      return `<tr>
+        <td>📄 ${d.file_name} ${d.note ? '<span class="badge draft" style="margin-left:4px">🔗</span>' : ''}</td>
+        <td>${d.document_type ? '<span class="badge open">' + d.document_type + '</span>' : '—'}</td>
+        <td>${sizeFmt(d.size_kb)}</td>
+        <td>${fmtDate(d.expiry_date) || '—'}</td>
+        <td>${fmtDate(d.uploaded_at) || '—'}</td>
+        <td>${d.uploaded_by || '—'}</td>
+        <td class="right"><button class="btn sm danger" data-del="${d.id}">Remove</button></td>
+      </tr>`;
+    }
+    function matchDoc(d) {
+      const q = docQ.toLowerCase();
+      return (!docType || d.document_type === docType) &&
+        (!q || (d.file_name + ' ' + (d.document_type || '') + ' ' + (d.uploaded_by || '')).toLowerCase().includes(q));
+    }
+    function documentsTab() {
+      const types = [...new Set(docs.map(d => d.document_type).filter(Boolean))];
+      const rootDocs = docs.filter(d => !d.folder_id && matchDoc(d));
+      const folderBlocks = folders.map(fd => {
+        const fdocs = docs.filter(d => d.folder_id === fd.id && matchDoc(d));
+        return `<tr style="background:#f7fafd"><td colspan="6"><strong>📁 ${fd.name}</strong>
+            <span class="badge draft" style="margin-left:8px">${fdocs.length} documents</span></td>
+          <td class="right"><button class="btn sm danger" data-delfolder="${fd.id}">Remove Folder</button></td></tr>
+          ${fdocs.length ? fdocs.map(docRow).join('') : '<tr><td colspan="7" class="muted" style="padding:14px 16px">Folder is empty.</td></tr>'}`;
+      }).join('');
+      return `<div class="card"><div class="card-head">📄 Linked Documents
+          <span class="muted" style="font-weight:400;font-size:12px;flex:1;margin-left:10px">Endorsement slips, approvals, and member schedules linked to ${E.endorsement_number}</span>
+          <button class="btn secondary" id="new-folder">📁 New Folder</button>
+          <button class="btn" id="upload-doc" style="margin-left:8px">⬆ Upload Document</button></div>
+        <div class="card-body">
+          <div class="toolbar">
+            <input id="docq" placeholder="Search folders and documents by name, type, or uploader…" style="flex:1;min-width:280px" value="${docQ}">
+            <select id="doctype"><option value="">All Document Types</option>${types.map(t => `<option ${t === docType ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          </div>
+          <table><thead><tr>
+            <th>Document</th><th>Document Type</th><th>Size</th><th>Expiry Date</th><th>Upload Date</th><th>Uploaded By</th><th></th>
+          </tr></thead><tbody>
+            ${folderBlocks}
+            ${rootDocs.map(docRow).join('')}
+            ${(!folders.length && !rootDocs.length) ? '<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">No linked documents yet.</td></tr>' : ''}
+          </tbody></table>
+        </div></div>`;
+    }
+    function bindDocs() {
+      document.getElementById('docq').oninput = (e) => { docQ = e.target.value; const pos = e.target.selectionStart; paint(); const el = document.getElementById('docq'); el.focus(); el.setSelectionRange(pos, pos); };
+      document.getElementById('doctype').onchange = (e) => { docType = e.target.value; paint(); };
+      document.getElementById('new-folder').onclick = async () => {
+        const name = prompt('Folder name (e.g. PO2600006-E0003 - Member Name):');
+        if (!name) return;
+        const fd = await api('/api/endorsements/' + id + '/folders', { method: 'POST', body: JSON.stringify({ name }) });
+        folders.push(fd); paint();
+      };
+      document.getElementById('upload-doc').onclick = () => uploadDoc(null);
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        await api('/api/endorsements/' + id + '/documents/' + b.dataset.del, { method: 'DELETE' });
+        docs = docs.filter(d => d.id != b.dataset.del); paint();
+      });
+      document.querySelectorAll('[data-delfolder]').forEach(b => b.onclick = async () => {
+        await api('/api/endorsements/' + id + '/folders/' + b.dataset.delfolder, { method: 'DELETE' });
+        folders = folders.filter(f => f.id != b.dataset.delfolder);
+        docs = docs.map(d => d.folder_id == b.dataset.delfolder ? { ...d, folder_id: null } : d); paint();
+      });
+    }
+    async function uploadDoc(folderId) {
+      const name = prompt('File name (e.g. endorsement-slip.pdf):'); if (!name) return;
+      const type = prompt('Document type (e.g. Endorsement Slip, Invoice, Schedule):', 'Endorsement Slip') || '';
+      const d = await api('/api/endorsements/' + id + '/documents', { method: 'POST', body: JSON.stringify({
+        file_name: name, document_type: type, folder_id: folderId,
+        size_kb: Math.floor(100 + Math.random() * 900), uploaded_by: (getUser() || {}).full_name || '',
+      }) });
+      docs.push(d); paint();
+    }
+
+    async function setStatus(s) {
+      menuOpen = false;
+      if (s === 'placed') {
+        const cls = (E.meta && E.meta.endorsement_class) || 'Financial';
+        const inv = E.meta && E.meta.insurer_invoice_no, bti = E.meta && E.meta.brokerage_tax_invoice;
+        if (cls === 'Financial' && (!inv || !bti)) return placeModal();
+      }
+      await doStatus(s, {});
+    }
+    async function doStatus(s, extraMeta) {
+      try {
+        const meta = Object.assign({}, E.meta || {}, extraMeta);
+        E = await api('/api/endorsements/' + id, { method: 'PUT', body: JSON.stringify({ status: s, meta }) });
+        render();
+      } catch (ex) { alert(ex.message); }
+    }
+    function placeModal() {
+      const ov = document.createElement('div');
+      ov.style = 'position:fixed;inset:0;background:rgba(16,30,55,.45);display:grid;place-items:center;z-index:50';
+      ov.innerHTML = `<div class="card" style="width:460px"><div class="card-head">🧾 Enter Invoices to Place Endorsement</div>
+        <div class="card-body">
+          <p class="muted" style="margin-top:0">Financial endorsements require both Insurer Invoice No and Brokerage Tax Invoice before placing.</p>
+          <div class="field"><label class="req" style="color:var(--text)">Insurer Invoice No</label><input id="pm-inv" style="width:100%" value="${(E.meta && E.meta.insurer_invoice_no) || ''}" placeholder="e.g. INV-ZUR-0001"></div>
+          <div class="field"><label class="req" style="color:var(--text)">Brokerage Tax Invoice</label><input id="pm-bti" style="width:100%" value="${(E.meta && E.meta.brokerage_tax_invoice) || ''}" placeholder="e.g. BTI-2026-0001"></div>
+          <div class="error hidden" id="pm-err"></div>
+          <div class="toolbar" style="margin-top:6px"><button class="btn secondary" id="pm-cancel">Cancel</button><div class="spacer"></div><button class="btn" id="pm-save">💾 Save & Place Endorsement</button></div>
+        </div></div>`;
+      document.body.appendChild(ov);
+      ov.querySelector('#pm-cancel').onclick = () => ov.remove();
+      ov.querySelector('#pm-save').onclick = async () => {
+        const inv = ov.querySelector('#pm-inv').value.trim(), bti = ov.querySelector('#pm-bti').value.trim();
+        if (!inv || !bti) { const e = ov.querySelector('#pm-err'); e.textContent = 'Both invoices are required.'; e.classList.remove('hidden'); return; }
+        ov.remove();
+        await doStatus('placed', { insurer_invoice_no: inv, brokerage_tax_invoice: bti });
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import Endorsement from Email · Endorsements</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .mail-list { max-height:420px; overflow:auto; border:1px solid var(--border); border-radius:8px; }
+    .mail { padding:12px 14px; border-bottom:1px solid var(--border-soft); cursor:pointer; }
+    .mail:hover, .mail.sel { background: var(--brand-light); }
+    .mail .from { font-weight:600; }
+    .mail .subj { font-size:13px; }
+    .mail .prev { font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const lob = qs('lob') || 'corporate_risk';
+    renderChrome('end-' + lob, 'Import Endorsement from Email');
+    const content = document.getElementById('page-content');
+
+    let policies = [], sel = 0;
+    // Sample broking inbox (demo data)
+    const EMAILS = [
+      { from: 'placements@beazley.com', date: '2026-11-04', subject: 'Re: [PO-26-00002] Bound Market Slip Sign-off - Beazley',
+        body: 'Dear Broking Desk,\n\nThis message confirms our formal binding sign-off for PO-26-00002 with inception 2026-02-15.\n\nPolicy reference REF-MAR-204 has been logged in our issuance queue.\n\nRegards,\nBeazley Underwriting Desk', po: 'PO-26-00002' },
+      { from: 'placements@zurich.com', date: '2026-11-04', subject: 'Re: [PO-26-00001] Bound Market Slip Sign-off - Zurich',
+        body: 'Dear Broking Desk,\n\nThis message confirms our formal binding sign-off for PO-26-00001 with inception 2026-01-01.\n\nPolicy reference REF-PROP-991 has been logged in our issuance queue.\n\nRegards,\nZurich Underwriting Desk', po: 'PO-26-00001' },
+      { from: 'placements@aig.com', date: '2026-11-04', subject: 'Re: [PO-26-00003] Bound Market Slip Sign-off - AIG',
+        body: 'Dear Broking Desk,\n\nThis message confirms our formal binding sign-off for PO-26-00003.\n\nRegards,\nAIG Underwriting Desk', po: 'PO-26-00003' },
+    ];
+
+    (async () => { policies = await api('/api/policies'); render(); })();
+
+    function render() {
+      const e = EMAILS[sel];
+      const matched = policies.find(p => p.policy_number === e.po);
+      content.innerHTML = `
+        <div class="card"><div class="card-head">Import Endorsement from Email
+          <a class="btn sm secondary" href="endorsements.html?lob=${lob}">✕ Cancel</a></div>
+          <div class="card-body">
+            <p class="muted" style="margin-top:0">Select an email to create an endorsement request (status "Request"), linked to the sender's policy.</p>
+            <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:18px">
+              <div>
+                <input id="q" placeholder="Search by subject or sender" style="width:100%;margin-bottom:10px">
+                <div class="mail-list">${EMAILS.map((m, i) => `<div class="mail ${i === sel ? 'sel' : ''}" data-i="${i}">
+                  <div style="display:flex;justify-content:space-between"><span class="from">${m.from}</span><span class="prev">${m.date}</span></div>
+                  <div class="subj">📎 ${m.subject}</div>
+                  <div class="prev">${m.body.split('\n')[2] || ''}</div></div>`).join('')}</div>
+              </div>
+              <div>
+                <div class="field"><label>Endorsement Sub Type</label>
+                  <select id="subtype" style="width:100%"><option>Addition</option><option>Deletion</option><option>Addition of Asset</option><option>Wording Change</option></select></div>
+                <div class="field"><label>Matched policy</label>
+                  <input disabled style="width:100%" value="${matched ? matched.policy_number + ' — ' + matched.insured_name : 'No policy matches — will link to first policy'}"></div>
+                <div class="card" style="margin-top:6px"><div class="card-body" style="white-space:pre-wrap;font-size:13px">${e.body}</div></div>
+              </div>
+            </div>
+            <div class="error hidden" id="err"></div>
+            <div class="toolbar" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+              <a class="btn secondary" href="endorsements.html?lob=${lob}">Cancel</a>
+              <div class="spacer"></div>
+              <button class="btn" id="create">✉ Create Endorsement</button>
+            </div>
+          </div></div>`;
+      document.querySelectorAll('.mail').forEach(m => m.onclick = () => { sel = +m.dataset.i; render(); });
+      document.getElementById('create').onclick = create;
+    }
+
+    async function create() {
+      const e = EMAILS[sel];
+      const matched = policies.find(p => p.policy_number === e.po) || policies[0];
+      if (!matched) { document.getElementById('err').textContent = 'No policies available.'; document.getElementById('err').classList.remove('hidden'); return; }
+      try {
+        const types = await api('/api/endorsement-types');
+        await api('/api/endorsements', { method: 'POST', body: JSON.stringify({
+          policy_id: matched.id, type_id: types[0].id, effective_date: new Date().toISOString().slice(0, 10),
+          description: e.subject, status: 'request',
+          meta: { endorsement_class: 'Non-Financial', sub_type: document.getElementById('subtype').value, summary: e.subject, source: 'Email: ' + e.from },
+        }) });
+        location.href = 'endorsements.html?lob=' + matched.line_of_business;
+      } catch (ex) { document.getElementById('err').textContent = ex.message; document.getElementById('err').classList.remove('hidden'); }
+    }
+  </script>
+</body>
+</html>

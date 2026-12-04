@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policies Portfolio · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    renderChrome('portfolio', 'Policies Portfolio');
+    const content = document.getElementById('page-content');
+
+    const LOBS = { motor: 'Motor', corporate_risk: 'Corporate Risks', people_solutions: 'People Solutions' };
+    let ALL = [];
+
+    (async () => {
+      try {
+        ALL = await api('/api/policies');
+        const insurers = [...new Set(ALL.map(p => p.insurer))].sort();
+        content.innerHTML = `
+          <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+            <div><h2 style="margin:0 0 3px;font-size:21px">Policies Portfolio</h2>
+              <p class="muted" style="margin:0">Active in-force insurance covers, renewal schedules, and underwriter binders</p></div>
+            <div class="spacer"></div><a class="btn" href="policy-form.html">+ Add Policy</a></div></div>
+          <div class="toolbar">
+            <input id="q" placeholder="Search by policy #, ref, entity…" style="width:300px">
+            <select id="line"><option value="">All Lines</option>${Object.entries(LOBS).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+            <select id="insurer"><option value="">All Insurers</option>${insurers.map(i => `<option>${i}</option>`).join('')}</select>
+            <select id="status"><option value="">All Policies</option>
+              ${['draft', 'pending', 'in_billing', 'placed', 'cancelled'].map(s => `<option value="${s}">${STATUS_LABEL[s]}</option>`).join('')}</select>
+          </div>
+          <div class="card"><div class="card-body" style="padding:0"><table>
+            <thead><tr><th>Policy #</th><th>Insured Entity</th><th>Line of Business</th><th>Insurer</th><th>Policy Period</th><th>Status</th><th></th></tr></thead>
+            <tbody id="rows"></tbody></table></div></div>`;
+        ['q', 'line', 'insurer', 'status'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', draw); el.addEventListener('change', draw);
+        });
+        draw();
+      } catch (ex) {
+        content.innerHTML = `<div class="card"><div class="card-body error">${ex.message}</div></div>`;
+      }
+    })();
+
+    function draw() {
+      const q = (document.getElementById('q').value || '').toLowerCase();
+      const line = document.getElementById('line').value;
+      const insurer = document.getElementById('insurer').value;
+      const status = document.getElementById('status').value;
+      const rows = ALL.filter(p =>
+        (!line || p.line_of_business === line) &&
+        (!insurer || p.insurer === insurer) &&
+        (!status || p.status === status) &&
+        (!q || (p.policy_number + ' ' + (p.policy_ref || '') + ' ' + p.insured_name).toLowerCase().includes(q)));
+      document.getElementById('rows').innerHTML = rows.length ? rows.map(regRow).join('')
+        : `<tr><td colspan="7" class="muted" style="padding:20px;text-align:center">No policies match.</td></tr>`;
+    }
+
+    function dmy(d) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${dd}/${m}/${y}`; }
+    function regRow(p) {
+      return `<tr>
+        <td><a href="policy-view.html?id=${p.id}"><strong>${p.policy_number}</strong></a></td>
+        <td><strong>${p.insured_name}</strong></td>
+        <td>${p.product}</td>
+        <td>${p.insurer}</td>
+        <td class="muted">${dmy(p.inception_date)} → ${dmy(p.expiry_date)}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td class="right"><a class="btn sm secondary" href="policy-view.html?id=${p.id}">View</a></td>
+      </tr>`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import entities · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    renderChrome('entities', 'Import entities');
+    const content = document.getElementById('page-content');
+
+    const COLUMNS = ['entity_code', 'name', 'entity_type', 'contact_email', 'phone', 'address', 'country', 'status'];
+    const SAMPLE =
+`entity_code,name,entity_type,contact_email,phone,address,country,status
+ENT-0500,Harbor Freight Co,client,ops@harborfreight.example,+1-555-0300,12 Dock St,United States,active
+ENT-0501,Zenith Reinsurance,insurer,uw@zenithre.example,+44-20-5555-0400,5 Lime St London,United Kingdom,active
+ENT-0502,Keystone Brokers,broker,hello@keystone.example,,22 King St,United States,active`;
+
+    content.innerHTML = `
+      <div class="card" style="max-width:920px">
+        <div class="card-head">Import entities from CSV</div>
+        <div class="card-body">
+          <p class="muted">Upload a <strong>.csv</strong> file or paste rows below. Required columns:
+            <code>entity_code</code>, <code>name</code>. Optional:
+            <code>entity_type</code> (client/insurer/broker/third_party), <code>contact_email</code>,
+            <code>phone</code>, <code>address</code>, <code>country</code>, <code>status</code> (active/inactive).</p>
+          <div class="toolbar">
+            <input type="file" id="file" accept=".csv,text/csv">
+            <button class="btn secondary" id="sample-btn">Load sample</button>
+          </div>
+          <textarea id="csv" rows="7" style="width:100%" placeholder="Paste CSV here…"></textarea>
+          <div class="toolbar" style="margin-top:12px">
+            <button class="btn secondary" id="preview-btn">Preview</button>
+            <div class="spacer"></div>
+            <button class="btn" id="import-btn" disabled>Import valid rows</button>
+          </div>
+          <div class="error hidden" id="err"></div>
+          <div id="result"></div>
+          <div id="preview"></div>
+        </div>
+      </div>`;
+
+    const $ = (id) => document.getElementById(id);
+    let validRows = [];
+
+    // minimal CSV parser (handles quoted fields and commas inside quotes)
+    function parseCSV(text) {
+      const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim().length);
+      if (!lines.length) return { header: [], rows: [] };
+      const splitLine = (line) => {
+        const out = []; let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (inQ) {
+            if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (c === '"') inQ = false;
+            else cur += c;
+          } else if (c === '"') inQ = true;
+          else if (c === ',') { out.push(cur); cur = ''; }
+          else cur += c;
+        }
+        out.push(cur);
+        return out.map(s => s.trim());
+      };
+      const header = splitLine(lines[0]).map(h => h.toLowerCase());
+      const rows = lines.slice(1).map(splitLine);
+      return { header, rows };
+    }
+
+    function preview() {
+      $('err').classList.add('hidden');
+      $('result').innerHTML = '';
+      const { header, rows } = parseCSV($('csv').value);
+      if (!header.length) { showErr('Nothing to preview — paste or upload CSV first.'); return; }
+      const idx = {};
+      COLUMNS.forEach(c => { idx[c] = header.indexOf(c); });
+      if (idx.entity_code < 0 || idx.name < 0) {
+        showErr('CSV must include at least entity_code and name columns.'); return;
+      }
+      validRows = [];
+      const seen = new Set();
+      const body = rows.map((cols, i) => {
+        const get = (c) => idx[c] >= 0 ? (cols[idx[c]] || '') : '';
+        const rec = {
+          entity_code: get('entity_code'), name: get('name'),
+          entity_type: get('entity_type') || 'client', contact_email: get('contact_email'),
+          phone: get('phone'), address: get('address'), country: get('country'),
+          status: get('status') || 'active',
+        };
+        let issue = '';
+        if (!rec.entity_code || !rec.name) issue = 'Missing code or name';
+        else if (seen.has(rec.entity_code)) issue = 'Duplicate code in file';
+        else if (!['client', 'insurer', 'broker', 'third_party'].includes(rec.entity_type)) issue = 'Unknown type → client';
+        if (!issue || issue.startsWith('Unknown')) { seen.add(rec.entity_code); validRows.push(rec); }
+        const ok = !issue || issue.startsWith('Unknown');
+        return `<tr>
+          <td>${i + 1}</td><td>${rec.entity_code}</td><td>${rec.name}</td><td>${rec.entity_type}</td>
+          <td>${rec.country}</td>
+          <td>${ok ? '<span class="badge approved">ok</span>' : '<span class="badge rejected">skip</span>'}
+              ${issue ? '<span class="muted" style="margin-left:6px">' + issue + '</span>' : ''}</td>
+        </tr>`;
+      }).join('');
+
+      $('preview').innerHTML = `
+        <div class="card" style="margin-top:16px"><div class="card-head">
+          Preview — ${validRows.length} of ${rows.length} row(s) ready to import</div>
+          <div class="card-body" style="padding:0"><table><thead><tr>
+            <th>#</th><th>Code</th><th>Name</th><th>Type</th><th>Country</th><th>Status</th>
+          </tr></thead><tbody>${body}</tbody></table></div></div>`;
+      $('import-btn').disabled = validRows.length === 0;
+    }
+
+    async function doImport() {
+      $('import-btn').disabled = true;
+      try {
+        const r = await api('/api/entities/import', { method: 'POST', body: JSON.stringify({ entities: validRows }) });
+        const errList = (r.errors || []).map(e => `Row ${e.row}: ${e.reason}`).join('<br>');
+        $('result').innerHTML = `
+          <div class="card" style="margin-top:16px"><div class="card-body">
+            <strong>Import complete.</strong>
+            <span class="badge approved" style="margin-left:8px">${r.created} created</span>
+            <span class="badge draft" style="margin-left:6px">${r.skipped} skipped</span>
+            ${errList ? '<p class="muted" style="margin-top:10px">' + errList + '</p>' : ''}
+            <p style="margin-top:12px"><a class="btn" href="entities.html">View entities</a></p>
+          </div></div>`;
+        $('preview').innerHTML = '';
+      } catch (ex) { showErr(ex.message); $('import-btn').disabled = false; }
+    }
+
+    function showErr(msg) { const el = $('err'); el.textContent = msg; el.classList.remove('hidden'); }
+
+    $('sample-btn').onclick = () => { $('csv').value = SAMPLE; };
+    $('preview-btn').onclick = preview;
+    $('import-btn').onclick = doImport;
+    $('file').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { $('csv').value = reader.result; preview(); };
+      reader.readAsText(f);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entity Registration · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .req::after { content:" *"; color: var(--danger); }
+    .form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+    .svc-table th, .svc-table td { padding:12px 14px; }
+    .toggle { position:relative; width:42px; height:22px; border-radius:20px; background:#cfd8e3; cursor:pointer; transition:background .15s; border:none; }
+    .toggle.on { background: var(--accent); }
+    .toggle span { position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; }
+    .toggle.on span { left:22px; }
+    @media (max-width:860px){ .form-grid-3{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const id = qs('id');
+    renderChrome('entities', id ? 'Edit entity' : 'New Entity Registration');
+    const content = document.getElementById('page-content');
+
+    const ROLES = ['Producer', 'Placement', 'Compliance', 'Customer Rel.', 'Onboarding', 'Housekeeping'];
+    let parents = [], current = null, tab = 'details';
+    let team = ROLES.map(role => ({ role, visible_to_client: false, handler: '', manager: '' }));
+
+    (async () => {
+      parents = await api('/api/entities');
+      if (id) {
+        current = await api('/api/entities/' + id);
+        if (Array.isArray(current.servicing_team) && current.servicing_team.length) {
+          team = ROLES.map(role => current.servicing_team.find(t => t.role === role)
+            || { role, visible_to_client: false, handler: '', manager: '' });
+        }
+      }
+      render();
+    })();
+
+    const val = (k) => (current && current[k] != null ? current[k] : '');
+    function sel(id2, options, v) {
+      return `<select id="${id2}" style="width:100%">` +
+        options.map(([val2, lab]) => `<option value="${val2}" ${val2 === v ? 'selected' : ''}>${lab}</option>`).join('') +
+        `</select>`;
+    }
+
+    function render() {
+      content.innerHTML = `
+        <div class="card" style="max-width:1040px">
+          <div class="card-head">${id ? val('entity_code') + ' — ' + val('name') : 'New Entity Registration'}
+            <span class="muted" style="font-weight:400;font-size:12.5px">Register a corporate holding, subsidiary, or individual client</span>
+          </div>
+          <div class="card-body">
+            <div class="tabs">
+              <div class="tab" data-tab="details">Entity Details</div>
+              <div class="tab" data-tab="corporate">Corporate Details</div>
+              <div class="tab" data-tab="team">Servicing Team</div>
+            </div>
+
+            <div class="tab-panel" data-panel="details">
+              <div class="field"><label class="req">Entity Name</label>
+                <input id="name" style="width:100%" value="${val('name')}" placeholder="Official registered entity name"></div>
+              <div class="form-grid-3">
+                <div class="field"><label>Entity Type</label>${sel('registration_type', [['Corporate','Corporate'],['Individual','Individual']], val('registration_type') || 'Corporate')}</div>
+                <div class="field"><label>Source</label>${sel('source', [['Direct','Direct'],['Referral','Referral'],['Broker','Broker'],['Online','Online'],['Other','Other']], val('source') || 'Direct')}</div>
+                <div class="field"><label>Source Details</label><input id="source_details" style="width:100%" value="${val('source_details')}" placeholder="e.g. ADGM Annual Summit"></div>
+                <div class="field"><label>Street Address</label><input id="street_address" style="width:100%" value="${val('street_address')}" placeholder="e.g. Commercial Tower, Level 14"></div>
+                <div class="field"><label>Area / Zone</label><input id="area_zone" style="width:100%" value="${val('area_zone')}" placeholder="e.g. Business Bay"></div>
+                <div class="field"><label>PO Box</label><input id="po_box" style="width:100%" value="${val('po_box')}" placeholder="e.g. PO Box 12345"></div>
+                <div class="field"><label>City</label><input id="city" style="width:100%" value="${val('city')}" placeholder="e.g. Dubai"></div>
+                <div class="field"><label>Country</label><input id="country" style="width:100%" value="${val('country') || 'United Arab Emirates'}"></div>
+                <div class="field"><label>Phone Number</label><input id="phone" style="width:100%" value="${val('phone')}" placeholder="e.g. +971 4 332 9911"></div>
+                <div class="field"><label>Contact Email</label><input id="contact_email" style="width:100%" value="${val('contact_email')}" placeholder="e.g. ops@client.ae"></div>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="corporate">
+              <div class="form-grid-3">
+                <div class="field"><label>Trade License No</label><input id="trade_license_no" style="width:100%" value="${val('trade_license_no')}" placeholder="e.g. CN-1029881"></div>
+                <div class="field"><label>Trading Name</label><input id="trading_name" style="width:100%" value="${val('trading_name')}" placeholder="Defaults from Entity Name"></div>
+                <div class="field"><label>TRN Number</label><input id="trn_number" style="width:100%" value="${val('trn_number')}" placeholder="e.g. 100234899100003"></div>
+                <div class="field"><label>Industry Class</label><input id="industry_class" style="width:100%" value="${val('industry_class')}" placeholder="e.g. Commercial Trade"></div>
+                <div class="field"><label>Industry Segment</label><input id="industry_segment" style="width:100%" value="${val('industry_segment')}" placeholder="e.g. General Trading & Distribution"></div>
+                <div class="field"><label>Domain Name</label><input id="domain_name" style="width:100%" value="${val('domain_name')}" placeholder="e.g. masdar.ae"></div>
+                <div class="field"><label>Corporate Type</label>${sel('corporate_type', [['Enterprise','Enterprise'],['SME','SME'],['Holding','Holding'],['Subsidiary','Subsidiary']], val('corporate_type') || 'Enterprise')}</div>
+                <div class="field"><label>Number of Lives</label><input id="number_of_lives" type="number" style="width:100%" value="${val('number_of_lives')}" placeholder="e.g. 250"></div>
+              </div>
+              <div class="field" style="display:flex;align-items:center;gap:10px;margin-top:4px">
+                <input type="checkbox" id="is_group_entity" style="width:auto" ${current && current.is_group_entity ? 'checked' : ''}>
+                <label for="is_group_entity" style="margin:0">Is Group Entity</label>
+              </div>
+              <div class="field"><label>Parent Entity</label>
+                <select id="parent_id" style="width:100%"><option value="">— none —</option>
+                  ${parents.filter(p => !id || p.id != id).map(p => `<option value="${p.id}" ${current && String(current.parent_id) === String(p.id) ? 'selected' : ''}>${p.entity_code} — ${p.name}</option>`).join('')}
+                </select></div>
+            </div>
+
+            <div class="tab-panel" data-panel="team">
+              <table class="svc-table">
+                <thead><tr><th></th><th>Visible for Client</th><th>Handler</th><th>Manager</th></tr></thead>
+                <tbody>${team.map((t, i) => `<tr>
+                  <td style="font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.4px">${t.role}</td>
+                  <td><button type="button" class="toggle ${t.visible_to_client ? 'on' : ''}" data-i="${i}"><span></span></button></td>
+                  <td><input data-h="${i}" style="width:100%" value="${t.handler || ''}" placeholder="Search handler…"></td>
+                  <td><input data-m="${i}" style="width:100%" value="${t.manager || ''}" placeholder="Search manager…"></td>
+                </tr>`).join('')}</tbody>
+              </table>
+            </div>
+
+            <div class="error hidden" id="err"></div>
+            <div class="toolbar" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+              <a class="btn secondary" href="entities.html">✕ Cancel</a>
+              <div class="spacer"></div>
+              <button class="btn secondary" id="save">Save Entity</button>
+              <button class="btn" id="next">Next Section →</button>
+            </div>
+          </div>
+        </div>`;
+      wireTabs();
+      wireTeam();
+      document.getElementById('save').onclick = save;
+      document.getElementById('next').onclick = nextSection;
+    }
+
+    function wireTabs() {
+      document.querySelectorAll('.tab').forEach(t => t.onclick = () => { collectTeam(); tab = t.dataset.tab; showTab(); });
+      showTab();
+    }
+    function showTab() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tab));
+      document.getElementById('next').style.display = tab === 'team' ? 'none' : '';
+    }
+    function nextSection() { collectTeam(); tab = tab === 'details' ? 'corporate' : 'team'; showTab(); }
+
+    function wireTeam() {
+      document.querySelectorAll('.toggle').forEach(btn => btn.onclick = () => {
+        const i = +btn.dataset.i; team[i].visible_to_client = !team[i].visible_to_client; btn.classList.toggle('on');
+      });
+    }
+    function collectTeam() {
+      document.querySelectorAll('[data-h]').forEach(el => { team[+el.dataset.h].handler = el.value; });
+      document.querySelectorAll('[data-m]').forEach(el => { team[+el.dataset.m].manager = el.value; });
+    }
+
+    function showErr(msg) { const el = document.getElementById('err'); el.textContent = msg; el.classList.remove('hidden'); }
+
+    async function save() {
+      collectTeam();
+      const g = (k) => { const el = document.getElementById(k); return el ? el.value : ''; };
+      const name = g('name').trim();
+      if (!name) { tab = 'details'; showTab(); return showErr('Entity Name is required.'); }
+      const body = {
+        name,
+        registration_type: g('registration_type'), source: g('source'), source_details: g('source_details'),
+        street_address: g('street_address'), area_zone: g('area_zone'), po_box: g('po_box'),
+        city: g('city'), country: g('country'), phone: g('phone'), contact_email: g('contact_email'),
+        trade_license_no: g('trade_license_no'), trading_name: g('trading_name'), trn_number: g('trn_number'),
+        industry_class: g('industry_class'), industry_segment: g('industry_segment'), domain_name: g('domain_name'),
+        corporate_type: g('corporate_type'),
+        number_of_lives: g('number_of_lives') ? Number(g('number_of_lives')) : null,
+        is_group_entity: document.getElementById('is_group_entity').checked,
+        parent_id: g('parent_id') ? Number(g('parent_id')) : null,
+        servicing_team: team,
+      };
+      try {
+        if (id) await api('/api/entities/' + id, { method: 'PUT', body: JSON.stringify(body) });
+        else await api('/api/entities', { method: 'POST', body: JSON.stringify(body) });
+        location.href = 'entities.html';
+      } catch (ex) { showErr(ex.message); }
+    }
+  </script>
+</body>
+</html>

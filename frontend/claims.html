@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    const LOBS = { motor: 'Motor', corporate_risk: 'Corporate Risks', people_solutions: 'People Solutions' };
+    const lob = qs('lob') && LOBS[qs('lob')] ? qs('lob') : 'corporate_risk';
+    renderChrome('claim-' + lob, 'Claim Requests');
+    const content = document.getElementById('page-content');
+
+    const STATUS_LABEL = { open: 'Open', under_review: 'Under review', approved: 'Approved', settled: 'Settled', rejected: 'Rejected' };
+
+    content.innerHTML = `
+      <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+        <div><h2 style="margin:0 0 3px;font-size:20px">⚠️ Claim Requests: ${LOBS[lob]}</h2>
+          <p class="muted" style="margin:0">Claim requests linked through ${LOBS[lob]} lines of business and policies</p></div>
+        <div class="spacer"></div>
+        <a class="btn" href="claim-form.html?lob=${lob}">+ Register Claim Request</a>
+      </div></div>
+      <div class="toolbar">
+        <input id="q" type="text" placeholder="Search claim no. or insured…" style="width:260px">
+        <select id="status">
+          <option value="">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="under_review">Under review</option>
+          <option value="approved">Approved</option>
+          <option value="settled">Settled</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button class="btn secondary" id="search-btn">Search</button>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr>
+              <th>Claim Request #</th><th>Linked Policy #</th><th>Insured Entity</th><th>Type</th>
+              <th>Date of loss</th><th>Status</th><th class="right">Claimed</th><th class="right">Approved</th>
+            </tr></thead>
+            <tbody id="rows"><tr><td colspan="8" class="muted" style="padding:18px">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>`;
+
+    const rows = document.getElementById('rows');
+
+    async function load() {
+      const q = document.getElementById('q').value.trim();
+      const status = document.getElementById('status').value;
+      const params = new URLSearchParams();
+      params.set('lob', lob);
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      try {
+        const list = await api('/api/claims?' + params.toString());
+        rows.innerHTML = list.length ? list.map(rowHtml).join('')
+          : `<tr><td colspan="8" class="muted" style="padding:18px">No claims found.</td></tr>`;
+      } catch (ex) {
+        rows.innerHTML = `<tr><td colspan="8" class="error" style="padding:18px">${ex.message}</td></tr>`;
+      }
+    }
+
+    function rowHtml(c) {
+      return `<tr>
+        <td><a href="claim-form.html?id=${c.id}"><strong>${c.claim_number}</strong></a></td>
+        <td>${c.policy_number}</td>
+        <td>${c.insured_name}</td>
+        <td>${c.claim_type || ''}</td>
+        <td>${fmtDate(c.date_of_loss)}</td>
+        <td><span class="badge ${c.status}">${STATUS_LABEL[c.status] || c.status}</span></td>
+        <td class="right">${money(c.amount_claimed)}</td>
+        <td class="right">${money(c.amount_approved)}</td>
+      </tr>`;
+    }
+
+    document.getElementById('search-btn').addEventListener('click', load);
+    document.getElementById('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+    document.getElementById('status').addEventListener('change', load);
+    load();
+  </script>
+</body>
+</html>

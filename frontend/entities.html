@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entities · Endorsements Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+    renderChrome('entities', 'Entities');
+    const content = document.getElementById('page-content');
+
+    const TYPE_LABEL = { client: 'Client', insurer: 'Insurer', broker: 'Broker', third_party: 'Third party' };
+
+    content.innerHTML = `
+      <div class="toolbar">
+        <input id="q" type="text" placeholder="Search code or name…" style="width:260px">
+        <select id="type">
+          <option value="">All types</option>
+          <option value="client">Client</option>
+          <option value="insurer">Insurer</option>
+          <option value="broker">Broker</option>
+          <option value="third_party">Third party</option>
+        </select>
+        <button class="btn secondary" id="search-btn">Search</button>
+        <div class="spacer"></div>
+        <a class="btn secondary" href="entity-import.html">Import</a>
+        <a class="btn" href="entity-form.html">+ New entity</a>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr>
+              <th>Code</th><th>Name</th><th>Type</th><th>Email</th>
+              <th>Country</th><th>Status</th>
+            </tr></thead>
+            <tbody id="rows"><tr><td colspan="6" class="muted" style="padding:18px">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>`;
+
+    const rows = document.getElementById('rows');
+
+    async function load() {
+      const q = document.getElementById('q').value.trim();
+      const type = document.getElementById('type').value;
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (type) params.set('entity_type', type);
+      try {
+        const list = await api('/api/entities?' + params.toString());
+        rows.innerHTML = list.length ? list.map(rowHtml).join('')
+          : `<tr><td colspan="6" class="muted" style="padding:18px">No entities found.</td></tr>`;
+      } catch (ex) {
+        rows.innerHTML = `<tr><td colspan="6" class="error" style="padding:18px">${ex.message}</td></tr>`;
+      }
+    }
+
+    function rowHtml(e) {
+      const st = e.status === 'active' ? 'approved' : 'draft';
+      return `<tr>
+        <td><a href="entity-form.html?id=${e.id}"><strong>${e.entity_code}</strong></a></td>
+        <td>${e.name}</td>
+        <td>${TYPE_LABEL[e.entity_type] || e.entity_type}</td>
+        <td>${e.contact_email || ''}</td>
+        <td>${e.country || ''}</td>
+        <td><span class="badge ${st}">${e.status}</span></td>
+      </tr>`;
+    }
+
+    document.getElementById('search-btn').addEventListener('click', load);
+    document.getElementById('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+    document.getElementById('type').addEventListener('change', load);
+    load();
+  </script>
+</body>
+</html>
