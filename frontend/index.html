@@ -205,6 +205,15 @@ const USERS = {
   admin:   {username:'admin',   full_name:'System Administrator', role:'admin',    password:'password123', user_id:'US-0001', designation:'System Administrator', email:'admin@aidenai.com',          phone:'+971 4 332 9900', office:'Dubai: Lockton (MENA) Limited', team:'Admin Team',         team_role:'Full Platform Access',   status:'Active'},
   agarcia: {username:'agarcia', full_name:'Ana Garcia',           role:'agent',    password:'password123', user_id:'US-0014', designation:'Broking Agent',        email:'ana.garcia@aidenai.com',     phone:'+971 4 332 9912', office:'Dubai: Lockton (MENA) Limited', team:'Data Operator Team', team_role:'Limited Data Operator',  status:'Active'},
   bchen:   {username:'bchen',   full_name:'Brian Chen',           role:'approver', password:'password123', user_id:'US-0009', designation:'Approver',             email:'brian.chen@aidenai.com',     phone:'+971 4 332 9908', office:'Dubai: Lockton (MENA) Limited', team:'Approver Team',      team_role:'Endorsement Approver',   status:'Active'},
+  // Staff named in the seed data (producers, managers, claims handlers)
+  knaureckas:{username:'knaureckas',full_name:'Kestutis Naureckas',role:'approver', password:'password123', user_id:'US-0002', designation:'Producer Manager',     email:'kestutis.naureckas@aidenai.com', phone:'+971 4 332 9902', office:'Dubai: Lockton (MENA) Limited', team:'Approver Team',      team_role:'Producer Manager & Approver', status:'Active'},
+  ddeshmukh: {username:'ddeshmukh', full_name:'Dheeraj S Deshmukh', role:'agent',    password:'password123', user_id:'US-0015', designation:'Producer',             email:'dheeraj.deshmukh@aidenai.com',   phone:'+971 4 332 9915', office:'Dubai: Lockton (MENA) Limited', team:'Data Operator Team', team_role:'Limited Data Operator',  status:'Active'},
+  bjaalouki: {username:'bjaalouki', full_name:'Bernard Jaalouki',   role:'agent',    password:'password123', user_id:'US-0016', designation:'Producer',             email:'bernard.jaalouki@aidenai.com',   phone:'+971 4 332 9916', office:'Dubai: Lockton (MENA) Limited', team:'Producer Team',      team_role:'Producer',               status:'Active'},
+  rkambris:  {username:'rkambris',  full_name:'Razan Kambris',      role:'agent',    password:'password123', user_id:'US-0017', designation:'Producer',             email:'razan.kambris@aidenai.com',      phone:'+971 4 332 9917', office:'Dubai: Lockton (MENA) Limited', team:'Producer Team',      team_role:'Producer',               status:'Active'},
+  skapur:    {username:'skapur',    full_name:'Sumit Kapur',        role:'agent',    password:'password123', user_id:'US-0018', designation:'Producer',             email:'sumit.kapur@aidenai.com',        phone:'+971 4 332 9918', office:'Dubai: Lockton (MENA) Limited', team:'Producer Team',      team_role:'Producer',               status:'Active'},
+  vmohan:    {username:'vmohan',    full_name:'Vani Mohan',         role:'agent',    password:'password123', user_id:'US-0019', designation:'Producer',             email:'vani.mohan@aidenai.com',         phone:'+971 4 332 9919', office:'Dubai: Lockton (MENA) Limited', team:'Producer Team',      team_role:'Producer',               status:'Active'},
+  rzoghby:   {username:'rzoghby',   full_name:'Rima Zoghby',        role:'agent',    password:'password123', user_id:'US-0020', designation:'Claims Handler',       email:'rima.zoghby@aidenai.com',        phone:'+971 4 332 9920', office:'Dubai: Lockton (MENA) Limited', team:'Claims Team',        team_role:'Claims Handler',         status:'Active'},
+  slal:      {username:'slal',      full_name:'Suchith Lal',        role:'agent',    password:'password123', user_id:'US-0021', designation:'Claims Handler',       email:'suchith.lal@aidenai.com',        phone:'+971 4 332 9921', office:'Dubai: Lockton (MENA) Limited', team:'Claims Team',        team_role:'Claims Handler',         status:'Active'},
 };
 const POLICIES = [
   {id:1,policy_number:'PO-26-00001',insured_name:'Acme Manufacturing Ltd',line_of_business:'corporate_risk',product:'Property',insurer:'Northbridge Insurance',inception_date:'2026-01-01',expiry_date:'2026-12-31',premium:48500,currency:'USD',status:'active'},
@@ -403,7 +412,7 @@ const CLAIM_HANDLERS=['Rima Zoghby','Suchith Lal','Kestutis Naureckas'];
 CLAIMS.forEach((c,idx)=>{ const p=POLICIES.find(x=>x.id===c.policy_id)||{};
   c.request_type=c.request_type||'Loss Notification (FNOL)';
   c.sub_type=c.sub_type||'Initial Submission';
-  c.cover_type=c.cover_type||p.product||'Property';
+  c.cover_type=({motor:'Motor',corporate_risk:'Corporate Risks',people_solutions:'People Solutions'})[_lobOf(c.policy_id)]||'Corporate Risks';
   c.claim_handler=c.claim_handler||CLAIM_HANDLERS[idx%CLAIM_HANDLERS.length];
   c.requester_name=c.requester_name||'Claims Requester';
   c.requester_email=c.requester_email||'claims@client.ae';
@@ -415,8 +424,8 @@ CLAIMS.forEach((c,idx)=>{ const p=POLICIES.find(x=>x.id===c.policy_id)||{};
   c.currency=c.currency||'USD';
   c.reserve_amount=c.reserve_amount!=null?c.reserve_amount:c.amount_claimed;
 });
-Object.assign(CLAIMS.find(c=>c.id===1)||{},{requester_name:'Zaid Al-Harthy',requester_email:'z.alharthy@masdar-services.ae',claimant_name:'Zaid Al-Harthy',claimant_type:'Corporate Insured',nature_of_treatment:'Property & Asset Loss',cover_type:'Property',claim_handler:'Suchith Lal',assigned_adjuster:'Crawford & Company MENA',loss_location:'Abu Dhabi, United Arab Emirates',date_of_loss:'2026-10-12',reported_date:'2026-10-14',description:'Sandstorm inverter cooling module damage at Substation 2.',status:'in_review',covered_entities:[{name:'MASDAR SPECIALIZED TECHNICAL SERVICES O&M - L.L.C.',code:'EI-00001',primary:true},{name:'ADFEC Masdar',code:'EI-00002'}]});
-Object.assign(CLAIMS.find(c=>c.claim_number==='CLPS-26-0001')||{},{requester_name:'Rohan Malhotra',requester_email:'rohan.malhotra@bikanerwala.me',claimant_name:'Rohan Malhotra',claimant_type:'Principal',card_number:'CN001131rohan',nature_of_treatment:'Dental',cover_type:'Medical',request_type:'Approval',sub_type:'Escalation',claim_handler:'Suchith Lal',assigned_adjuster:'Charles Taylor Adjusting',loss_location:'Dubai, United Arab Emirates',date_of_loss:'2026-09-18',reported_date:'2026-09-19',description:'Escalated pre-approval request for restorative dental procedure under EBP Basic schedule.',status:'in_progress'});
+Object.assign(CLAIMS.find(c=>c.id===1)||{},{requester_name:'Zaid Al-Harthy',requester_email:'z.alharthy@masdar-services.ae',claimant_name:'Zaid Al-Harthy',claimant_type:'Corporate Insured',nature_of_treatment:'Property & Asset Loss',claim_handler:'Suchith Lal',assigned_adjuster:'Crawford & Company MENA',loss_location:'Abu Dhabi, United Arab Emirates',date_of_loss:'2026-10-12',reported_date:'2026-10-14',description:'Sandstorm inverter cooling module damage at Substation 2.',status:'in_review',covered_entities:[{name:'MASDAR SPECIALIZED TECHNICAL SERVICES O&M - L.L.C.',code:'EI-00001',primary:true},{name:'ADFEC Masdar',code:'EI-00002'}]});
+Object.assign(CLAIMS.find(c=>c.claim_number==='CLPS-26-0001')||{},{requester_name:'Rohan Malhotra',requester_email:'rohan.malhotra@bikanerwala.me',claimant_name:'Rohan Malhotra',claimant_type:'Principal',card_number:'CN001131rohan',nature_of_treatment:'Dental',request_type:'Approval',sub_type:'Escalation',claim_handler:'Suchith Lal',assigned_adjuster:'Charles Taylor Adjusting',loss_location:'Dubai, United Arab Emirates',date_of_loss:'2026-09-18',reported_date:'2026-09-19',description:'Escalated pre-approval request for restorative dental procedure under EBP Basic schedule.',status:'in_progress'});
 let CLAIMDOCS=[
   {id:1,claim_id:1,file_name:'CLCR-26-0001 - Loss Notification & Adjuster Report.pdf',document_type:'Claim Evidence',size_kb:1843,uploaded_at:'2026-10-14'},
   {id:2,claim_id:1,file_name:'PO-25-00002 - Executed Policy Schedule.pdf',document_type:'Policy Schedule',size_kb:2662,uploaded_at:'2026-01-01'},
@@ -441,8 +450,11 @@ function login(){
     <div class="field"><label>Password</label><input id="p" type="password" value="password123" style="width:100%"></div>
     <button class="btn" type="submit">Sign in</button>
     <div class="error hidden" id="e"></div>
-    <div class="login-hint">Demo users: <strong>admin</strong>, <strong>agarcia</strong> (agent),
-      <strong>bchen</strong> (approver) — password <strong>password123</strong></div>
+    <div class="login-hint">Demo users (click to fill) — password <strong>password123</strong>
+      <div style="margin-top:8px;max-height:200px;overflow:auto;border:1px solid var(--border);border-radius:8px;text-align:left">
+        ${Object.values(USERS).map(x=>`<div onclick="document.getElementById('u').value='${x.username}'" style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border-soft);cursor:pointer;font-size:12px" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+          <strong style="min-width:92px">${x.username}</strong><span style="flex:1">${x.full_name}<span class="muted"> · ${x.designation}</span></span><span class="badge ${x.role==='admin'?'approved':(x.role==='approver'?'pending':'open')}" style="font-size:10px">${x.role}</span></div>`).join('')}
+      </div></div>
   </form></div>`;
   $('#lf').onsubmit = ev=>{ ev.preventDefault();
     const u=USERS[$('#u').value.trim()];
@@ -472,7 +484,7 @@ function shell(){
     ${endOpen?`${sub('end-people_solutions','People Solutions')}${sub('end-corporate_risk','Corporate Risks')}${sub('end-motor','Motor')}`:''}
     ${grp('claim','claim-all','<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>','Claim Requests',claimOpen,claimActive)}
     ${claimOpen?`${sub('claim-people_solutions','People Solutions')}${sub('claim-corporate_risk','Corporate Risks')}${sub('claim-motor','Motor')}`:''}`;
-  const roleTeam = SESSION.role==='approver'?'Approver Team':(SESSION.role==='admin'?'Admin Team':'Data Operator Team');
+  const roleTeam = SESSION.team || (SESSION.role==='approver'?'Approver Team':(SESSION.role==='admin'?'Admin Team':'Data Operator Team'));
   $('#root').innerHTML=`<div class="app">
     <aside class="sidebar">
       <nav class="nav">${links}</nav>
@@ -1016,7 +1028,7 @@ function viewApprovals(){
 function quickDecide(id,status){ Object.assign(ENDS.find(x=>x.id===id),{status}); viewApprovals(); }
 
 // ----- Lines of business -------------------------------------------
-const LOB_LABEL = {motor:'Motor',corporate_risk:'Corporate Risk',people_solutions:'People Solutions'};
+const LOB_LABEL = {motor:'Motor',corporate_risk:'Corporate Risks',people_solutions:'People Solutions'};
 let lobScope=null, polLob=null;
 function viewLob(code){
   $('#pt').textContent=LOB_LABEL[code];
@@ -2304,7 +2316,7 @@ function viewClaims(){
       <td><a onclick="openClaim(${c.id})"><strong>${c.claim_number}</strong></a></td>
       <td>${polName(c.policy_id)}</td><td><strong>${polInsured(c.policy_id)}</strong></td>
       <td>${c.request_type||'—'}${c.sub_type?'<br><span class="muted" style="font-size:11px">'+c.sub_type+'</span>':''}</td>
-      <td>${c.cover_type||'—'}</td><td>${c.claim_handler||'—'}</td>
+      <td>${c.cover_type||LOB_LABEL[_lobOf(c.policy_id)]||'—'}</td><td>${c.claim_handler||'—'}</td>
       <td><span class="badge ${claimBadge(c.status)}">${CLAIM_SLABEL[c.status]||c.status}</span></td>
       <td class="right"><a title="Actions" onclick="claimRowMenu(${c.id},event)" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 6px">⋮</a></td>
     </tr>`).join(''):'<tr><td colspan="8" class="muted" style="padding:40px;text-align:center">No matching claim requests found.</td></tr>'}</tbody></table></div>
@@ -2442,15 +2454,19 @@ function claimDocMenu(id,ev){ ev.stopPropagation(); closeEntMenu();
   m.style=`position:fixed;top:${r.bottom+4}px;left:${Math.max(8,r.right-210)}px;z-index:70;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(16,30,55,.18);min-width:200px;padding:6px`;
   m.innerHTML=`
     <a style="${mi}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="previewClaimDoc(${id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> &nbsp;Preview</a>
-    <a style="${mi};color:var(--muted)" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeEntMenu();alert('Download starts once a file is attached.')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> &nbsp;Download</a>
+    <a style="${mi};color:var(--muted)" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="downloadClaimDoc(${id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> &nbsp;Download</a>
     <a style="${mi}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeEntMenu();alert('Edit document details in the full build.')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> &nbsp;Edit Details &amp; Links</a>
     <a style="${mi};color:var(--danger)" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeEntMenu();delClaimDoc(${id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg> &nbsp;Delete</a>`;
   document.body.appendChild(m);
 }
 function previewClaimDoc(id){ closeEntMenu(); const d=CLAIMDOCS.find(x=>x.id===id); if(!d) return;
   _ov(`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> ${d.file_name}<br><span class="muted" style="font-weight:400;font-size:11px">${d.document_type||'—'} • ${d.size_kb?d.size_kb+' KB':'—'}</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
-    <div class="card-body"><div style="border:1px solid var(--border);border-radius:10px;padding:48px;text-align:center;background:#fafbfd"><div style="font-size:30px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg></div><div style="font-weight:700;margin-top:8px">No File Attached in Storage</div><div class="muted" style="font-size:12px;margin-top:4px">This document metadata record does not have a file uploaded to the server yet.</div></div>
-      <div class="toolbar" style="margin-top:14px"><button class="btn secondary" onclick="closeOv()">Close</button></div></div>`,720);
+    <div class="card-body">${d.url
+      ?(/^image\//.test(d.mime||'')?`<div style="text-align:center;background:#fafbfd;border:1px solid var(--border);border-radius:10px;padding:12px"><img src="${d.url}" alt="${escAttr(d.file_name)}" style="max-width:100%;max-height:60vh"></div>`
+        :(d.mime==='application/pdf'?`<iframe src="${d.url}" title="${escAttr(d.file_name)}" style="width:100%;height:60vh;border:1px solid var(--border);border-radius:10px"></iframe>`
+        :`<div style="border:1px solid var(--border);border-radius:10px;padding:48px;text-align:center;background:#fafbfd"><div style="font-weight:700">Preview not available for this file type</div><div class="muted" style="font-size:12px;margin-top:4px">Use Download to open it.</div></div>`))
+      :`<div style="border:1px solid var(--border);border-radius:10px;padding:48px;text-align:center;background:#fafbfd"><div style="font-size:30px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg></div><div style="font-weight:700;margin-top:8px">No File Attached in Storage</div><div class="muted" style="font-size:12px;margin-top:4px">This document metadata record does not have a file uploaded to the server yet.</div></div>`}
+      <div class="toolbar" style="margin-top:14px"><button class="btn secondary" onclick="closeOv()">Close</button><div class="spacer"></div>${d.url?`<button class="btn" onclick="downloadClaimDoc(${d.id})">Download</button>`:''}</div></div>`,720);
 }
 function delClaimDoc(id){ if(!confirm('Delete this document?')) return; CLAIMDOCS=CLAIMDOCS.filter(d=>d.id!==id); shell(); }
 function newClaimFolder(cid){
@@ -2469,9 +2485,16 @@ function saveClaimFolder(cid){
   closeOv(); shell();
 }
 function uploadClaimDoc(cid){
+  _clFile=null;
   _ov(`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Upload Document<br><span class="muted" style="font-weight:400;font-size:11px">Upload file to storage and attach metadata to this record</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
     <div class="card-body">
-      <div style="border:2px dashed var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:14px"><div style="font-size:22px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div><div style="font-weight:600;margin-top:4px">Click to browse or drag &amp; drop a file here</div><div class="muted" style="font-size:11px">PDF, Word, Excel, Images, or ZIP up to 25.0 MB</div></div>
+      <input type="file" id="cluf" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip" onchange="claimFileChosen(this.files[0])">
+      <div id="cldrop" onclick="document.getElementById('cluf').click()"
+        ondragover="event.preventDefault();this.style.borderColor='var(--brand)';this.style.background='var(--brand-light)'"
+        ondragleave="this.style.borderColor='';this.style.background=''"
+        ondrop="event.preventDefault();this.style.borderColor='';this.style.background='';claimFileChosen(event.dataTransfer.files[0])"
+        style="border:2px dashed var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:14px;cursor:pointer"><div id="cldropBody"><div style="font-size:22px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div><div style="font-weight:600;margin-top:4px">Click to browse or drag &amp; drop a file here</div><div class="muted" style="font-size:11px">PDF, Word, Excel, Images, or ZIP up to 25.0 MB</div></div></div>
+      <div class="error hidden" id="cluperr" style="margin-bottom:12px"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div class="field"><label>Document Type <span style="color:var(--danger)">*</span></label><select id="cldt" style="width:100%"><option>Claim Evidence</option><option>Policy Schedule</option><option>Acknowledgement Letter(Insurer/Client)</option><option>Survey Report</option><option>Settlement Voucher</option><option>Trade License</option><option>Other</option></select></div>
         <div class="field"><label>Document Name <span style="color:var(--danger)">*</span></label><input id="cldn" style="width:100%" placeholder="e.g. Commercial Trade License 2026.pdf"></div>
@@ -2483,18 +2506,37 @@ function uploadClaimDoc(cid){
       <div class="toolbar" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px"><button class="btn secondary" onclick="closeOv()">Cancel</button><div class="spacer"></div><button class="btn" onclick="saveClaimDoc(${cid})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Upload Document</button></div>
     </div>`,680);
 }
-function saveClaimDoc(cid){ const n=(document.getElementById('cldn')||{}).value; const t=(document.getElementById('cldt')||{}).value; const fid=(document.getElementById('clfolder')||{}).value;
-  claimDocSeq++; CLAIMDOCS.push({id:claimDocSeq,claim_id:cid,folder_id:fid?+fid:null,file_name:n||'New Document.pdf',document_type:t||'Other',size_kb:Math.floor(100+Math.random()*2000),uploaded_at:new Date().toISOString().slice(0,10)}); closeOv(); shell(); }
+let _clFile=null;
+function claimUpErr(msg){ const e=document.getElementById('cluperr'); if(e){ e.textContent=msg||''; e.classList.toggle('hidden',!msg); } }
+function claimFileChosen(f){
+  if(!f) return;
+  if(f.size>25*1024*1024){ claimUpErr('This file is larger than 25 MB. Please choose a smaller file.'); return; }
+  claimUpErr(''); _clFile=f;
+  const kb=Math.max(1,Math.round(f.size/1024)), sz=kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB';
+  const b=document.getElementById('cldropBody');
+  if(b) b.innerHTML=`<div style="font-size:22px;color:var(--ok)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><div style="font-weight:600;margin-top:4px;word-break:break-all">${escAttr(f.name)}</div><div class="muted" style="font-size:11px">${sz} · Click to choose a different file</div>`;
+  const n=document.getElementById('cldn'); if(n && !n.value.trim()) n.value=f.name;
+}
+function saveClaimDoc(cid){ const n=((document.getElementById('cldn')||{}).value||'').trim(); const t=(document.getElementById('cldt')||{}).value; const fid=(document.getElementById('clfolder')||{}).value;
+  if(!_clFile){ claimUpErr('Please choose a file to upload.'); return; }
+  if(!n){ claimUpErr('Document name is required.'); return; }
+  const f=_clFile; _clFile=null;
+  claimDocSeq++; CLAIMDOCS.push({id:claimDocSeq,claim_id:cid,folder_id:fid?+fid:null,file_name:n,document_type:t||'Other',size_kb:Math.max(1,Math.round(f.size/1024)),mime:f.type||'',url:URL.createObjectURL(f),uploaded_at:new Date().toISOString().slice(0,10)}); closeOv(); shell(); }
+function downloadClaimDoc(id){ closeEntMenu(); const d=CLAIMDOCS.find(x=>x.id===id); if(!d||!d.url){ alert('No file is attached to this document yet.'); return; }
+  const a=document.createElement('a'); a.href=d.url; a.download=d.file_name; document.body.appendChild(a); a.click(); a.remove(); }
 function editClaimModal(id){
   closeEntMenu();
   const c = id ? CLAIMS.find(x=>x.id===id) : {policy_id:(POLICIES[0]||{}).id,request_type:'Loss Notification (FNOL)',sub_type:'Initial Submission',claimant_type:'Corporate Insured',nature_of_treatment:'Property & Asset Loss',currency:'USD',status:'in_review'};
   const P=POLICIES.find(p=>p.id===c.policy_id)||{};
-  const pOpt=POLICIES.map(p=>`<option value="${p.id}" ${p.id==c.policy_id?'selected':''}>${p.policy_number} — ${p.product} (${p.insurer})</option>`).join('');
+  const pLabel=P.policy_number?`${P.policy_number} — ${P.product} (${P.insurer})`:'';
   const sel=(opts,v)=>opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
   _ov(`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> ${id?'Edit':'Register'} Claim Request ${id?c.claim_number:''}<br><span class="muted" style="font-weight:400;font-size:11px">Link to a parent policy to pull cover details and capture requester, claimant, and loss information</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
     <div class="card-body">
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
-        <div class="field" style="margin:0"><label>Linked Policy <span style="color:var(--danger)">*</span></label><select id="clp" style="width:100%">${pOpt}</select></div>
+        <div class="field" style="margin:0"><label>Linked Policy <span style="color:var(--danger)">*</span></label>
+          <input type="hidden" id="clp" value="${P.id||''}">
+          <div style="display:flex;gap:8px"><input id="clpTxt" readonly style="flex:1;cursor:pointer;background:#fff" placeholder="Select a policy…" value="${escAttr(pLabel)}" onclick="openPolicyPicker()">
+          <button type="button" class="btn secondary" title="Select Policy Number" onclick="openPolicyPicker()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
         <div class="field" style="margin:0"><label>Claim Request #</label><input style="width:100%" value="${id?c.claim_number:'(auto)'}" disabled></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -2524,13 +2566,53 @@ function editClaimModal(id){
       <div class="toolbar" style="margin-top:10px;border-top:1px solid var(--border);padding-top:14px"><button class="btn secondary" onclick="closeOv()">Cancel</button><div class="spacer"></div><button class="btn" onclick="saveClaimModal(${id||'null'})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> ${id?'Save Changes':'Register Claim'}</button></div>
     </div>`,900);
 }
+// ----- Select Policy Number picker (opens above the claim form) -----
+let polPickQ='';
+function openPolicyPicker(){
+  closePolicyPicker(); polPickQ='';
+  const ov=document.createElement('div'); ov.id='polpick-ov';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);display:grid;place-items:center;z-index:80;padding:24px';
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov) closePolicyPicker(); });
+  ov.innerHTML=`<div class="card" style="width:800px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
+    <div class="card-head" style="display:flex;align-items:center;gap:14px;padding:22px 26px">
+      <div style="width:44px;height:44px;border-radius:10px;background:var(--brand-light);display:grid;place-items:center;color:var(--brand);flex:none"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:22px;height:22px"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div><div style="font-size:18px;font-weight:700">Select Policy Number</div><div class="muted" style="font-weight:400;font-size:13px">Search and select from all registered policies</div></div>
+      <div class="spacer"></div><a onclick="closePolicyPicker()" title="Close" style="cursor:pointer;font-size:20px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border)"><input id="polpickQ" placeholder="Search by policy number, policy ref, client, line of business, or insurer…" style="width:100%" autocomplete="off"></div>
+    <div id="polpickList" style="overflow:auto;flex:1;min-height:200px"></div>
+    <div style="display:flex;align-items:center;padding:14px 26px;border-top:1px solid var(--border);background:#f8fafc"><span class="muted" id="polpickCount"></span><div class="spacer"></div><button class="btn secondary" onclick="closePolicyPicker()">Close</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const q=document.getElementById('polpickQ'); q.oninput=()=>{ polPickQ=q.value; renderPolicyPicker(); }; q.focus();
+  renderPolicyPicker();
+}
+function renderPolicyPicker(){
+  const box=document.getElementById('polpickList'); if(!box) return;
+  const q=polPickQ.trim().toLowerCase(); const cur=(document.getElementById('clp')||{}).value;
+  const LBL={motor:'Motor',corporate_risk:'Corporate Risks',people_solutions:'People Solutions'};
+  const list=POLICIES.filter(p=>!q||[p.policy_number,p.policy_ref,p.insured_name,p.product,p.insurer,LBL[p.line_of_business]].join(' ').toLowerCase().includes(q));
+  const badge=p=>policyLife(p).key==='expired'?'<span class="badge rejected">Expired</span>':statusBadge(p.status||'active');
+  box.innerHTML=list.length?list.map(p=>`<div onclick="pickPolicy(${p.id})" style="padding:14px 26px;border-bottom:1px solid var(--border-soft);cursor:pointer;background:${String(p.id)===cur?'var(--brand-light)':'#fff'}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='${String(p.id)===cur?'var(--brand-light)':'#fff'}'">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><strong style="color:var(--brand);font-size:15px">${p.policy_number}</strong>${p.policy_ref?`<span class="muted" style="font-family:monospace;font-size:12px">(${p.policy_ref})</span>`:''}${badge(p)}</div>
+      <div style="font-size:13px;margin-top:4px">${[p.product,p.insurer,p.insured_name].filter(Boolean).join(' <span class="muted">•</span> ')}</div>
+      <div class="muted" style="font-size:11px;margin-top:2px">Period: ${p.inception_date?dmy(p.inception_date)+' – '+dmy(p.expiry_date):'—'}</div></div>`).join('')
+    :'<div class="muted" style="padding:40px;text-align:center">No policies match your search.</div>';
+  const c=document.getElementById('polpickCount'); if(c) c.textContent=list.length+' polic'+(list.length===1?'y':'ies');
+}
+function pickPolicy(id){
+  const p=POLICIES.find(x=>x.id===id); if(!p) return;
+  const h=document.getElementById('clp'), t=document.getElementById('clpTxt');
+  if(h) h.value=p.id; if(t) t.value=`${p.policy_number} — ${p.product} (${p.insurer})`;
+  closePolicyPicker();
+}
+function closePolicyPicker(){ const o=document.getElementById('polpick-ov'); if(o) o.remove(); }
 function saveClaimModal(id){
   const g=(x)=>{ const el=document.getElementById(x); return el?el.value:''; };
   const data={policy_id:+g('clp'),requester_name:g('clrn'),requester_email:g('clre'),request_type:g('clrt'),sub_type:g('clst'),
     claimant_name:g('clcn'),claimant_type:g('clct'),card_number:g('clcard'),nature_of_treatment:g('clnt'),
     date_of_loss:g('clid'),reported_date:g('clrd'),claim_handler:g('clch'),reserve_amount:+(g('clres')||0),amount_claimed:+(g('clres')||0),
     amount_approved:g('clset')?+g('clset'):0,assigned_adjuster:g('clad'),loss_location:g('clloc'),description:g('cldesc')};
-  const P=POLICIES.find(p=>p.id===data.policy_id)||{}; data.cover_type=P.product;
+  data.cover_type=LOB_LABEL[_lobOf(data.policy_id)];
   if(id){ Object.assign(CLAIMS.find(x=>x.id===id),data); }
   else{ claimSeq++; CLAIMS.push(Object.assign({id:claimSeq,claim_number:nextClaimNo(data.policy_id),status:'in_review'},data)); claimListLob=_lobOf(data.policy_id); }
   closeOv();

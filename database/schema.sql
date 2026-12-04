@@ -288,7 +288,15 @@ CREATE INDEX idx_claims_number ON claims (claim_number);
 INSERT INTO users (username, email, password_hash, full_name, role) VALUES
  ('admin',  'admin@example.com',  'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'System Administrator', 'admin'),
  ('agarcia','agarcia@example.com', 'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Ana Garcia',          'agent'),
- ('bchen',  'bchen@example.com',   'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Brian Chen',          'approver');
+ ('bchen',  'bchen@example.com',   'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Brian Chen',          'approver'),
+ ('knaureckas','knaureckas@example.com','pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Kestutis Naureckas', 'approver'),
+ ('ddeshmukh', 'ddeshmukh@example.com', 'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Dheeraj S Deshmukh', 'agent'),
+ ('bjaalouki', 'bjaalouki@example.com', 'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Bernard Jaalouki',   'agent'),
+ ('rkambris',  'rkambris@example.com',  'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Razan Kambris',      'agent'),
+ ('skapur',    'skapur@example.com',    'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Sumit Kapur',        'agent'),
+ ('vmohan',    'vmohan@example.com',    'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Vani Mohan',         'agent'),
+ ('rzoghby',   'rzoghby@example.com',   'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Rima Zoghby',        'agent'),
+ ('slal',      'slal@example.com',      'pbkdf2_sha256$200000$a1b2c3d4e5f60718293a4b5c6d7e8f90$4f95e07dadbb2b584ac863acb53af93dc4a449e3fb203477302b3d787ad8f74c', 'Suchith Lal',        'agent');
 
 INSERT INTO entities
  (entity_code, name, entity_type, registration_type, source, street_address, city, country, phone, contact_email,
