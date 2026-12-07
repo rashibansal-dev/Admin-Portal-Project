@@ -273,6 +273,45 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-body.ne-body{padding:18px 22px 10px;min-height:0}
 .ent-card .ent-body.ne-body label{font-size:12px;margin-bottom:6px}
 .ent-card .ent-body.ne-body .field{margin-bottom:12px}
+.em-card{height:min(86vh,820px);display:flex;flex-direction:column}
+.em-wrap{flex:1;min-height:0;display:grid;grid-template-columns:44% 56%;border-top:1px solid var(--border-soft)}
+.em-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border-soft)}
+.em-search{padding:10px 12px;border-bottom:1px solid var(--border-soft)}
+.em-search input{width:100%;box-sizing:border-box;height:32px;font-size:12.5px;border:1px solid #d9dfe7;border-radius:6px;padding:0 10px 0 32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center / 14px}
+.em-list{flex:1;min-height:0;overflow:auto}
+.em-item{padding:10px 12px;border-bottom:1px solid var(--border-soft);cursor:pointer;border-left:3px solid transparent}
+.em-item:hover{background:#f7f9fc}
+.em-item.sel{background:#eef3fa;border-left-color:var(--brand)}
+.em-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.em-from{font-size:12px;font-weight:700;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-date{font-size:10px;color:#6b7a90;flex-shrink:0}
+.em-subj{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text);margin-top:3px}
+.em-subj .ic{width:12px;height:12px;color:#6b7a90;flex-shrink:0}
+.em-subj span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-prev{font-size:10px;color:#6b7a90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-right{min-height:0;overflow:auto;padding:16px 18px}
+.em-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#6b7a90;font-size:12px}
+.em-empty .ic{width:28px;height:28px;color:#8b97a8}
+.em-hd-subj{font-size:13.5px;font-weight:700;color:var(--heading)}
+.em-hd-from{font-size:11.5px;color:#5c6b7e;margin-top:3px}
+.em-hd-from b{color:var(--text);font-weight:600}
+.em-hd-date{font-size:11px;color:#6b7a90;margin-top:2px}
+.em-box{margin-top:14px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;padding:12px 14px}
+.em-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.em-grid .field{margin:0}
+.em-grid label{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--heading);margin-bottom:4px}
+.em-grid label .ic{width:13px;height:13px;color:var(--brand)}
+.em-grid select,.em-grid input{width:100%;box-sizing:border-box;height:32px;font-size:12px;border:1px solid #d9dfe7;border-radius:6px;background-color:#fff}
+.em-grid input{padding:0 10px;line-height:30px}
+.em-grid select{appearance:none;-webkit-appearance:none;padding:0 28px 0 10px;line-height:30px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6b7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 14px}
+.em-card .ent-foot .btn{height:32px;padding:0 14px;font-size:12.5px}
+.em-card .ent-foot .btn .ic{width:14px;height:14px}
+.em-note{display:flex;align-items:center;gap:4px;font-size:10.5px;margin-top:4px}
+.em-note .ic{width:12px;height:12px}
+.em-note.warn{color:#c2410c}
+.em-note.ok{color:#1a7f4b}
+.em-body{margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:11.5px;line-height:1.55;color:var(--text);word-break:break-word}
+.em-card .ent-foot .btn:disabled{opacity:.55;cursor:not-allowed}
 .ne-pol{display:flex;align-items:center;height:32px;box-sizing:border-box;border:1px solid #d9dfe7;border-radius:6px;background:#fff;overflow:hidden}
 .ne-pol:focus-within{border-color:var(--brand)}
 .ne-pol-ic{display:grid;place-items:center;padding:0 4px 0 10px;color:#6b7a90}
@@ -828,7 +867,7 @@ function shell(){
       <div class="foot">Signed in as<br><strong>${SESSION.full_name}</strong><br><span class="muted">${SESSION.role}</span></div></aside>
     <div class="main"><div class="content" id="pc"></div></div></div></div>`;
   ({dashboard:viewDashboard,policies:viewPolicies,form:viewForm,approvals:viewApprovals,
-    'endorsement-new':()=>{ formId=null; viewForm(); }, 'email-import':viewEmailImport,
+    'endorsement-new':()=>{ formId=null; viewForm(); }, 'email-import':()=>{ nav='end-'+listLob; viewList(); setTimeout(emailImportModal,0); },
     'end-all':()=>{listLob='all';viewList();},
     'end-people_solutions':()=>{listLob='people_solutions';viewList();},
     'end-corporate_risk':()=>{listLob='corporate_risk';viewList();},
@@ -939,7 +978,7 @@ function viewList(){
     <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
       <div><h2 style="margin:0 0 3px;font-size:20px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Endorsements${ALL?'':': '+L}</h2>
         <p class="muted" style="margin:0">${ALL?'Policy alterations, mid-term schedule amendments, and medical member endorsements':'Endorsements linked through '+L+' lines of business and policies'}</p></div>
-      <div class="spacer"></div><a class="btn secondary" onclick="go('email-import')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Import from Email</a>
+      <div class="spacer"></div><a class="btn secondary" onclick="emailImportModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Import from Email</a>
       <a class="btn" onclick="lobScope='${ALL?'':listLob}'; openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Issue Endorsement</a></div></div>
     <div class="toolbar">
       <input id="q" placeholder="Search by endorsement #, policy #, entity, or description…" style="flex:1;min-width:240px" value="${escAttr(listFilter.q)}">
@@ -3161,40 +3200,92 @@ function claimRowMenu(id,ev){ ev.stopPropagation(); closeEntMenu();
     <a style="${mi}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeEntMenu();editClaimModal(${id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> &nbsp;Edit</a>`;
   document.body.appendChild(m);
 }
-function viewEmailImport(){
-  $('#pt').textContent='Import Endorsement from Email';
-  const EMAILS=[
-    {from:'placements@beazley.com',date:'2026-11-04',subject:'Re: [PO-26-00002] Bound Market Slip Sign-off - Beazley',body:'Dear Broking Desk,\\n\\nThis confirms our binding sign-off for PO-26-00002.\\n\\nRegards,\\nBeazley Underwriting Desk',po:'PO-26-00002'},
-    {from:'placements@zurich.com',date:'2026-11-04',subject:'Re: [PO-26-00001] Bound Market Slip Sign-off - Zurich',body:'Dear Broking Desk,\\n\\nThis confirms our binding sign-off for PO-26-00001.\\n\\nPolicy reference REF-PROP-991 logged in our issuance queue.\\n\\nRegards,\\nZurich Underwriting Desk',po:'PO-26-00001'},
-    {from:'placements@aig.com',date:'2026-11-04',subject:'Re: [PO-26-00003] Bound Market Slip Sign-off - AIG',body:'Dear Broking Desk,\\n\\nThis confirms our binding sign-off for PO-26-00003.\\n\\nRegards,\\nAIG Underwriting Desk',po:'PO-26-00003'},
-  ];
-  if(window._emailSel==null) window._emailSel=0;
-  const e=EMAILS[window._emailSel];
-  const matched=POLICIES.find(p=>p.policy_number===e.po);
-  $('#pc').innerHTML=`
-    <div class="card"><div class="card-head">Import Endorsement from Email<a class="btn sm secondary" onclick="go('end-'+listLob)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> Cancel</a></div>
-      <div class="card-body"><p class="muted" style="margin-top:0">Select an email to create an endorsement request (status "Request"), linked to the sender's policy.</p>
-      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:18px">
-        <div style="border:1px solid var(--border);border-radius:8px;max-height:420px;overflow:auto">${EMAILS.map((m,i)=>`<div onclick="window._emailSel=${i};viewEmailImport()" style="padding:12px 14px;border-bottom:1px solid var(--border-soft);cursor:pointer;background:${i===window._emailSel?'var(--brand-light)':'#fff'}">
-          <div style="display:flex;justify-content:space-between"><span style="font-weight:600">${m.from}</span><span class="muted" style="font-size:12px">${m.date}</span></div>
-          <div style="font-size:13px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 9.5 12 18.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg> ${m.subject}</div></div>`).join('')}</div>
-        <div>
-          <div class="field"><label>Endorsement Sub Type</label><select id="esub" style="width:100%"><option>Addition</option><option>Deletion</option><option>Addition of Asset</option><option>Wording Change</option></select></div>
-          <div class="field"><label>Matched policy</label><input disabled style="width:100%" value="${matched?matched.policy_number+' — '+matched.insured_name:'No policy matches — links to first policy'}"></div>
-          <div class="card"><div class="card-body" style="white-space:pre-wrap;font-size:13px">${e.body.replace(/\\\\n/g,'\\n')}</div></div>
-        </div></div>
-      <div class="toolbar" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px"><a class="btn secondary" onclick="go('end-'+listLob)">Cancel</a>
-        <div class="spacer"></div><button class="btn" onclick="createFromEmail('${e.po}','${e.subject.replace(/'/g,"")}')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Create Endorsement</button></div>
-    </div></div>`;
-}
-function createFromEmail(po,subject){
-  const matched=POLICIES.find(p=>p.policy_number===po)||POLICIES[0];
-  seq++; const sub=$('#esub')?$('#esub').value:'Addition';
-  ENDS.push({id:seq,endorsement_number:nextEndNo(matched.id),policy_id:matched.id,type_id:TYPES[0].id,
-    effective_date:new Date().toISOString().slice(0,10),description:subject,status:'request',
-    meta:{endorsement_class:'Non-Financial',sub_type:sub,summary:subject,created_by:(SESSION&&SESSION.full_name)||''}});
-  window._emailSel=null; listLob=matched.line_of_business; go('end-'+listLob);
-}
+// ----- Import Endorsement from Email (pop-up) ---------------------------
+const KN_FWD='Here\n\nSent from Outlook for Android<https://aka.ms/AAb9ysg>\n________________________________\nFrom: Kestutis Naureckas <kestutis.naureckas@gmail.com>\nSent: Monday, 23 November 2026 09:43:48\nTo: kestutis.naureckas@lockton.com <kestutis.naureckas@lockton.com>\nSubject: Re: Claim requests\n\nHello,\n\nHere are docs\n\nSent from Outlook for Android<https://aka.ms/AAb9ysg>\n\n________________________________\nFrom: Kestutis Naureckas <info@locktonme.com>\nSent: Monday, November 23, 2026 9:42:05 am\nTo: kestutis.naureckas@lockton.com <kestutis.naureckas@gmail.com>\nSubject: Re: Claim requests\n\n\n\n--- Original Message ---\nFrom: Kestutis Naureckas <kestutis.naureckas@gmail.com>\nDate: 2026-11-20 16:06\nTo: info@locktonme.com\nSubject: Claim requests\n\nPlease submit my claim report';
+const LR_BODY=n=>`Hi Team, attached is the signed Board asset schedule and latest 5-year claims experience letter for underwriting review.\n\nPlease endorse the revised asset values onto the policy effective from the start of next month and confirm the additional premium.\n\nReference: EI-${String(n).padStart(5,'0')}\n\nKind regards`;
+const EMAIL_INBOX=[
+  {name:'Kestutis Naureckas',from:'kestutis.naureckas@gmail.com',date:'2026-11-23',subject:'Fw: Claim requests',att:true,body:KN_FWD},
+  {name:'Kestutis Naureckas',from:'kestutis.naureckas@gmail.com',date:'2026-11-23',subject:'Fw: Claim requests',att:true,body:KN_FWD},
+  {name:'Kestutis Naureckas',from:'kestutis.naureckas@gmail.com',date:'2026-11-20',subject:'Claim requests',att:true,body:'Please submit my claim report'},
+  {name:'Hostinger',from:'no-reply@hostinger.com',date:'2026-11-20',subject:'Get started with business email',att:false,body:'Welcome to Hostinger Email!                                        Hostinger [h\n\nYour new mailbox is ready. Sign in to start sending and receiving email from your own domain.'},
+  {name:'Hostinger',from:'no-reply@hostinger.com',date:'2026-11-20',subject:'Get started with business email',att:false,body:'Welcome to Hostinger Email!                                        Hostinger [h\n\nYour new mailbox is ready. Sign in to start sending and receiving email from your own domain.'},
+  ...[['z.alharthy@masdar-services.ae'],['fatima.m@adfec.ae'],['david@jonesco.ae'],['amine.ghali@maf.ae'],['fahed.ghanim@maf.ae'],['ignace.lahoud@maf.ae'],['hani.seeiso@maf.ae'],['ahmed.ismail@maf.ae'],['ceo.office@maf.ae'],['tariq.nuaimi@privatemail.ae'],['rajesh@saikripa.ae'],['gopal@calbaksent.com']]
+    .map(([f],i)=>({name:'',from:f,date:'2026-11-08',subject:`Re: Revised Loss Run & Asset Valuation Schedule (EI-${String(i+1).padStart(5,'0')})`,att:true,body:LR_BODY(i+1)})),
+  {name:'Acme Risk Desk',from:'risk@acme.example',date:'2026-11-05',subject:'Addition of new production line to property schedule',att:true,body:'Dear Broker,\n\nPlease add the new CNC production line (value USD 1,250,000) to our property policy schedule with effect from 01/12/2026.\n\nThe updated asset register is attached.\n\nRegards,\nAcme Risk Desk'},
+  {name:'Fleetwise Fleet Ops',from:'fleet@fleetwise.example',date:'2026-11-04',subject:'Deletion of 3 vehicles from motor fleet',att:false,body:'Hello,\n\nWe have sold three vehicles (plates DXB-A-11872, DXB-A-11873, DXB-A-11880). Please remove them from the fleet policy and advise any return premium.\n\nThanks,\nFleet Operations'},
+  {name:'Vertex People Team',from:'people@vertex.example',date:'2026-11-03',subject:'Member additions – November joiners',att:true,body:'Hi,\n\nPlease find attached the census for 6 new joiners to be added to the group medical policy from 01/11/2026.\n\nBest regards,\nPeople Team'},
+];
+let emSel=null, emQ='';
+function emEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function emDmy(d){ const p=String(d||'').slice(0,10).split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:(d||''); }
+function emDomain(addr){ return String(addr||'').split('@')[1]?.toLowerCase()||''; }
+function emEntityDomains(e){ return [e.contact_email,e.domain,e.website,e.email].filter(Boolean).map(v=>String(v).toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]).map(v=>v.includes('@')?v.split('@')[1]:v); }
+function emMatchEntity(addr){ const d=emDomain(addr); return d?ENTITIES.find(e=>emEntityDomains(e).includes(d)):null; }
+function emPolicies(eid){ return POLICIES.filter(p=>p.entity_id===eid||(p.linked_entities||[]).includes(eid)); }
+function emHandler(eid,pid){ const e=ENTITIES.find(x=>x.id===eid)||{}; const P=POLICIES.find(p=>p.id===pid)||{};
+  const team=[...(P.servicing_team||[]),...(e.servicing_team||[])]; const pick=r=>(team.find(t=>t.role===r&&t.handler)||{}).handler;
+  return pick('Endorsements')||pick('Placement')||pick('Producer')||P.handler||(CLAIM_HANDLERS&&CLAIM_HANDLERS[0])||''; }
+function emailImportModal(){ emSel=null; emQ='';
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">Import Endorsement from Email</div><div class="ent-sub">Select an email to create an endorsement request (status "Request"), assigned to the Endorsements handler of the sender's entity</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="em-wrap">
+      <div class="em-left">
+        <div class="em-search"><input id="em-q" placeholder="Search by subject or sender" autocomplete="off" oninput="emQ=this.value;renderEmList()"></div>
+        <div class="em-list" id="em-list"></div>
+      </div>
+      <div class="em-right" id="em-detail"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" id="em-go" disabled onclick="createFromEmail()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Create Endorsement</button>
+    </div>`;
+  const ov=_ov(html,900); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card','em-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  renderEmList(); renderEmDetail(); }
+function renderEmList(){ const el=document.getElementById('em-list'); if(!el) return; const q=emQ.toLowerCase().trim();
+  const rows=EMAIL_INBOX.map((m,i)=>({m,i})).filter(({m})=>!q||[m.subject,m.name,m.from].some(v=>String(v||'').toLowerCase().includes(q)));
+  el.innerHTML=rows.length?rows.map(({m,i})=>`<div class="em-item ${i===emSel?'sel':''}" onclick="emPick(${i})">
+      <div class="em-top"><span class="em-from">${emEsc(m.name||m.from)}</span><span class="em-date">${emDmy(m.date)}</span></div>
+      <div class="em-subj">${m.att?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 9.5 12 18.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>':''}<span>${emEsc(m.subject)}</span></div>
+      <div class="em-prev">${emEsc(m.body.replace(/\s+/g,' ').slice(0,160))}</div></div>`).join('')
+    :'<div class="muted" style="padding:28px 14px;text-align:center;font-size:12.5px">No emails match your search.</div>'; }
+function emPick(i){ emSel=i; const m=EMAIL_INBOX[i]; const match=emMatchEntity(m.from);
+  const ent=match||ENTITIES.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).find(e=>emPolicies(e.id).length)||ENTITIES[0];
+  emForm={eid:ent?ent.id:null,matched:!!match,pid:null,sub:'Addition',handler:''}; emSetEntity(emForm.eid,true); renderEmList(); }
+let emForm={};
+function emSetEntity(eid,fresh){ emForm.eid=Number(eid)||null; const pols=emPolicies(emForm.eid); emForm.pid=pols[0]?pols[0].id:null; emForm.handler=emHandler(emForm.eid,emForm.pid); if(!fresh) emForm.matched=emForm.matched&&false; renderEmDetail(); }
+function emSetPolicy(pid){ emForm.pid=Number(pid)||null; emForm.handler=emHandler(emForm.eid,emForm.pid); const h=document.getElementById('em-h'); if(h) h.value=emForm.handler; }
+function renderEmDetail(){ const el=document.getElementById('em-detail'); if(!el) return; const go=document.getElementById('em-go');
+  if(emSel==null){ el.innerHTML=`<div class="em-empty"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div>Select an email to create an endorsement request.</div></div>`; if(go) go.disabled=true; return; }
+  const m=EMAIL_INBOX[emSel]; const dom=emDomain(m.from); const pols=emPolicies(emForm.eid);
+  const ents=ENTITIES.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const LB={motor:'Motor',corporate_risk:'Corporate Risk',people_solutions:'Medical'};
+  const SUBT=['Addition','Deletion','Addition of Asset','Deletion of Asset','Member Addition','Member Deletion','Sum Insured Increase','Limit Increase','Wording Change','Premium Adjustment','Cancellation'];
+  const matchedEnt=emMatchEntity(m.from);
+  el.innerHTML=`<div class="em-hd"><div class="em-hd-subj">${emEsc(m.subject)}</div>
+      <div class="em-hd-from">From: <b>${emEsc(m.name||m.from)}</b> &lt;${emEsc(m.from)}&gt;</div><div class="em-hd-date">${emDmy(m.date)}</div></div>
+    <div class="em-box">
+      <div class="em-grid">
+        <div class="field"><label><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Entity</label><select id="em-e" onchange="emForm.matched=false;emSetEntity(this.value)">${ents.map(e=>`<option value="${e.id}" ${e.id===emForm.eid?'selected':''}>${emEsc(e.name)}</option>`).join('')}</select>
+          ${matchedEnt?(matchedEnt.id===emForm.eid?`<div class="em-note ok"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Matched by sender domain ${emEsc(dom)}</div>`:''):`<div class="em-note warn"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> No entity matches the sender domain ${emEsc(dom)}</div>`}</div>
+        <div class="field"><label>Policy</label><select id="em-p" onchange="emSetPolicy(this.value)" ${pols.length?'':'disabled'}>${pols.length?pols.map(p=>`<option value="${p.id}" ${p.id===emForm.pid?'selected':''}>${emEsc(p.policy_number)} • ${emEsc(LB[p.line_of_business]||p.product||'')} • ${emEsc(p.insurer||'')}</option>`).join(''):'<option>No policies for this entity</option>'}</select></div>
+        <div class="field"><label>Endorsement Sub Type</label><select id="em-s" onchange="emForm.sub=this.value">${SUBT.map(x=>`<option ${x===emForm.sub?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m16 11 2 2 4-4"/></svg> Assigned Handler</label><input id="em-h" list="em-people" value="${emEsc(emForm.handler)}" oninput="emForm.handler=this.value"><datalist id="em-people">${svcPeople().map(n=>`<option value="${emEsc(n)}">`).join('')}</datalist></div>
+      </div>
+    </div>
+    <div class="em-body">${emEsc(m.body)}</div>
+    <div id="em-err" class="hidden" style="color:var(--danger);font-size:12px;margin-top:8px"></div>`;
+  if(go) go.disabled=!emForm.pid; }
+function createFromEmail(){ if(emSel==null) return; const m=EMAIL_INBOX[emSel]; const P=POLICIES.find(p=>p.id===emForm.pid);
+  if(!P){ const er=document.getElementById('em-err'); if(er){ er.textContent='Select a policy for this endorsement request.'; er.classList.remove('hidden'); } return; }
+  seq++; const today=new Date().toISOString().slice(0,10);
+  ENDS.push({id:seq,endorsement_number:nextEndNo(P.id),policy_id:P.id,type_id:TYPES[0].id,effective_date:today,description:m.subject,status:'request',
+    meta:{endorsement_class:'Non-Financial',sub_type:emForm.sub,summary:m.subject,handler:emForm.handler,created_date:today,created_by:(SESSION&&SESSION.full_name)||'',
+      source:'email',source_email:{from:m.from,name:m.name,date:m.date,subject:m.subject}}});
+  closeOv(); shell(); }
 function applyClaim(){ claimFilter.q=$('#cq').value.trim(); claimFilter.status=$('#cst').value; claimFilter.handler=$('#chd')?$('#chd').value:''; viewClaims(); }
 let claimViewId=null, claimViewTab='overview';
 function openClaim(id){ if(id==null){ editClaimModal(null); return; } claimViewId=id; claimViewTab='overview'; nav='claim-view'; shell(); }
