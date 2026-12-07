@@ -134,11 +134,14 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .alerts-pop .arow .alink { font-size: 12.5px; color: var(--brand); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .alerts-pop .aempty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 13px; }
 .userchip { display: flex; align-items: center; gap: 10px; }
-.userchip .u-name { font-weight: 700; font-size: 13.5px; color: var(--text); line-height: 1.15; }
-.userchip .u-role { font-size: 12px; color: var(--muted); }
+.userchip { padding: 4px 6px; border-radius: 10px; }
+.userchip:hover { background: var(--bg); }
+.userchip .u-name { font-weight: 700; font-size: 15px; color: var(--heading); line-height: 1.2; }
+.userchip .u-role { font-size: 13px; color: #4b5a6e; line-height: 1.3; }
+.userchip > .ic { width: 18px; height: 18px; color: var(--heading) !important; margin-left: 8px !important; }
 .avatar {
-  width: 38px; height: 38px; border-radius: 50%; background: var(--brand-light);
-  color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  width: 40px; height: 40px; border-radius: 50%; background: var(--brand-light); flex-shrink: 0;
+  color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 14px;
   border: 1px solid #d8e4f2;
 }
 .content { padding: 26px; flex: 1; max-width: 1280px; width: 100%; }
@@ -539,8 +542,7 @@ function shell(){
       <div class="product" onclick="go('entities')" title="Go to Entities List"><div class="pname">Pulse v.3.0</div><div class="ptag">Digital Platform</div></div>
       <div class="page-title" id="pt" hidden></div><div class="spacer"></div>
       <div class="user"><span class="bell ${ALERTS.some(a=>a.unread)?'has-unread':''}" title="Broker Alerts" onclick="toggleAlerts(event)" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9z"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
-        <div class="userchip" onclick="toggleUserMenu(event)" style="cursor:pointer"><div class="avatar">${ini}</div><div><div class="u-name">${SESSION.full_name}</div><div class="u-role">${roleTeam}</div></div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--muted);margin-left:2px"><path d="m6 9 6 6 6-6"/></svg></div>
-        <a onclick="logout()" style="margin-left:8px">Logout</a></div>
+        <div class="userchip" onclick="toggleUserMenu(event)" style="cursor:pointer"><div class="avatar">${ini}</div><div><div class="u-name">${SESSION.full_name}</div><div class="u-role">${roleTeam}</div></div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--muted);margin-left:2px"><path d="m6 9 6 6 6-6"/></svg></div></div>
     </header>
     <div class="app-body">
     <aside class="sidebar">
@@ -1258,9 +1260,13 @@ function toggleUserMenu(ev){ ev.stopPropagation(); closeAlerts(); const open=doc
   const r=ev.currentTarget.getBoundingClientRect();
   const mi='display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink)';
   const m=document.createElement('div'); m.id='user-menu'; m.onclick=e=>e.stopPropagation();
-  m.style=`position:fixed;top:${r.bottom+8}px;left:${Math.max(8,r.right-210)}px;z-index:80;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 36px rgba(16,30,55,.2);min-width:210px;padding:6px`;
+  m.style=`position:fixed;top:${r.bottom+8}px;left:${Math.max(8,r.right-270)}px;z-index:80;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 36px rgba(16,30,55,.2);width:270px;padding:6px`;
   m.innerHTML=`
-    <div style="padding:8px 12px 10px;border-bottom:1px solid var(--border-soft);margin-bottom:4px"><div style="font-weight:700;font-size:13.5px">${SESSION.full_name}</div><div class="muted" style="font-size:12px">${SESSION.email||''}</div></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 12px 12px;border-bottom:1px solid var(--border-soft);margin-bottom:4px">
+      <div class="avatar">${SESSION.full_name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()}</div>
+      <div style="min-width:0"><div style="font-weight:700;font-size:14.5px;color:var(--heading);line-height:1.25">${SESSION.full_name}</div>
+        <div style="font-size:12.5px;color:#4b5a6e">${SESSION.role==='approver'?'Approver Team':(SESSION.role==='admin'?'Admin Team':'Data Operator Team')}</div>
+        <div class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${SESSION.email||''}</div></div></div>
     <a style="${mi}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeUserMenu();go('profile')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> My Profile</a>
     <a style="${mi};color:var(--danger)" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeUserMenu();logout()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Logout</a>`;
   document.body.appendChild(m);
