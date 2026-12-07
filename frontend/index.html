@@ -273,6 +273,42 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-body.ne-body{padding:18px 22px 10px;min-height:0}
 .ent-card .ent-body.ne-body label{font-size:12px;margin-bottom:6px}
 .ent-card .ent-body.ne-body .field{margin-bottom:12px}
+.ev-head .card-body{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 22px}
+.ev-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:var(--heading)}
+.ev-title > .ic{width:20px;height:20px;color:var(--heading)}
+.ev-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:#5c6b7e}
+.ev-meta a{font-weight:700;color:var(--heading)}
+.ev-meta span{color:#9aa6b6}
+.ev-head .btn{height:34px}
+.ev-more{width:34px;padding:0 !important;justify-content:center}
+.ev-ov .card > .card-head{border-bottom:0}
+.ev-g{display:grid;gap:14px 12px;margin-bottom:14px}
+.ev-g:last-child{margin-bottom:0}
+.ev-l{font-size:12px;font-weight:600;color:var(--heading);margin-bottom:6px}
+.ev-v{background:#f2f5f9;border-radius:6px;padding:7px 10px;min-height:32px;box-sizing:border-box;font-size:12.5px;color:var(--text);display:flex;align-items:center}
+.ev-sep{border-top:1px solid var(--border-soft);margin:18px 0 16px}
+.ev-sub{font-size:10px;font-weight:700;letter-spacing:.4px;color:#5c6b7e;margin-bottom:8px}
+.ev-ccy{font-size:10px;font-weight:600;color:#8b97a8;margin-left:2px}
+.ev-pol{border:1px solid var(--border);border-radius:8px;background:#fafbfd;padding:14px 12px}
+.ev-pol-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border-soft)}
+.ev-pol-top a{font-size:14px;font-weight:700;color:var(--heading)}
+.ev-pol-l{font-size:11.5px;color:#8b97a8}
+.ev-pol-v{font-size:12.5px;font-weight:600;color:var(--heading);margin-top:2px}
+.ev-pol-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.ev-trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid}
+.ev-pill .ic{width:11px;height:11px}
+.ev-pill.warn{border-color:#f3dca6;background:#fff8e8;color:#b7791f}
+.ev-pill.bad{border-color:#f2c4c4;background:#fdf1f1;color:#b42318}
+.ev-ce{border:1px solid var(--border);border-radius:7px;padding:9px 10px;margin-bottom:8px}
+.ev-ce:last-child{margin-bottom:0}
+.ev-ce:hover{background:#f7f9fc}
+.ev-ce-n{font-size:12.5px;font-weight:600;color:var(--heading)}
+.ev-ce-c{font-size:10px;font-weight:500;color:#8b97a8}
+.ev-ce-m{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:10px;color:#8b97a8}
+.ev-prim{font-size:9.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:#e3ecfa;color:#2b4870}
+.doc-name svg[stroke="#d64545"]{color:#d64545;stroke:#d64545}
+.ev-doc-a{color:var(--heading);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
 .em-card{height:min(86vh,820px);display:flex;flex-direction:column}
 .em-wrap{flex:1;min-height:0;display:grid;grid-template-columns:44% 56%;border-top:1px solid var(--border-soft)}
 .em-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border-soft)}
@@ -1029,36 +1065,54 @@ function viewEndView(){
   const sub=M('sub_type')||typeName(E.type_id);
   const isMemberEnd=/member/i.test(sub)||_lobOf(E.policy_id)==='people_solutions';
   let body='';
+  const dmy=(d)=>{if(!d)return '—';const m=String(d).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:(fmt(d)||'—');};
+  const ent=ENTITIES.find(x=>x.id===P.entity_id);
+  const evDocs=[
+    ...docs.map(d=>({...d,_src:'endorsement',_rid:E.id,document_type:d.document_type||'Endorsement Slip',_links:3})),
+    ...POLDOCS.filter(d=>d.policy_id===P.id).map(d=>({...d,_src:'policy',_rid:P.id,_links:2+ENDS.filter(x=>x.policy_id===P.id).length})),
+    ...(ent?ENTITYDOCS.filter(d=>d.entity_id===ent.id):[]).map(d=>{const pids=POLICIES.filter(p=>p.entity_id===ent.id).map(p=>p.id);return {...d,_src:'entity',_rid:ent.id,_links:1+pids.length+ENDS.filter(x=>pids.includes(x.policy_id)).length};})
+  ];
+  const evInv=POLINVOICES.filter(i=>i.endorsement_id===E.id);
   if(endViewTab==='overview'){
-    const brRate=M('brokerage_rate'); const brAmt=M('brokerage_amount'); const brVatType=M('brokerage_vat_type')||'5%'; const brVatAmt=M('brokerage_vat_amount');
-    const ent=ENTITIES.find(x=>x.id===P.entity_id);
+    const f=(k,v,span)=>`<div class="ev-f"${span?` style="grid-column:span ${span}"`:''}><div class="ev-l">${k}</div><div class="ev-v">${v}</div></div>`;
+    const g=(n,c)=>`<div class="ev-g" style="grid-template-columns:repeat(${n},1fr)">${c}</div>`;
     const covered=(mt.covered_entities&&mt.covered_entities.length)?mt.covered_entities:(P.insured_name?[{name:P.insured_name,code:ent?ent.entity_code:'',primary:true}]:[]);
-    const subH=(t)=>`<p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--brand)">${t}</p>`;
-    const grid5=(c)=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px">${c}</div>`;
-    body=`<div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start">
-      <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Endorsement Overview<div class="spacer"></div><a class="btn sm secondary" onclick="openForm(${E.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">
-        ${grid(kv('Endorsement Sub Type',dash(sub))+kv('Endorsement Type',dash(M('endorsement_class')||'Financial'))+kv('Endorsement Inception Date',fmt(M('inception_date')||E.effective_date)||'—')+kv('Endorsement Expiry Date',fmt(M('expiry_date'))||'—'))}
-        <div style="height:16px"></div>${grid(kv('Endorsement Currency',ccy)+kv('Premium Taxable',amt(M('premium_taxable')))+kv('VAT',amt(M('vat')))+kv('Payable Amount','<strong>'+amt(M('payable_amount'))+'</strong>'))}
-        <div style="height:16px"></div>${grid(kv('Insurer Invoice No',dash(M('insurer_invoice_no')))+kv('Brokerage Tax Invoice',dash(M('brokerage_tax_invoice')))+kv('Date of Insurer Notification',fmt(M('insurer_notification_date'))||'—')+kv('Date of Insurer Confirmation',fmt(M('insurer_confirmation_date'))||'—'))}
-        <div style="height:16px"></div>${grid(kv('Insurer Ref Number',dash(M('insurer_ref')))+kv('Card Status',dash(M('card_status'))))}
-        <div style="margin-top:16px">${kv('Summary',dash(M('summary')))}</div>
-        <div style="height:18px"></div>${subH('BROKERAGE')}
-        ${grid5(kv('Type',dash(M('brokerage_type')||'Rate'))+kv('Rate (%)',brRate!=null?brRate+'%':'—')+kv('Amount',brAmt!=null?amt(brAmt):'—')+kv('VAT Type',dash(brVatType))+kv('VAT Amount',brVatAmt!=null?amt(brVatAmt):'—'))}
-        <div style="height:18px"></div>${grid(kv('Endorsement Handler',dash(M('handler')))+kv('Endorsement Ref',dash(M('endorsement_ref')))+kv('Created Date',fmt(M('created_date')||E.effective_date)||'—')+kv('Created By',dash(M('created_by'))))}
-      </div></div>
+    const brRate=M('brokerage_rate'), brAmt=M('brokerage_amount');
+    const exp=P.expiry_date?new Date(String(P.expiry_date).slice(0,10)):null, today=new Date(new Date().toISOString().slice(0,10));
+    const days=exp?Math.round((exp-today)/864e5):null;
+    const polPill=(days!=null&&days<0)?`<span class="ev-pill bad"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Expired</span>`:(days!=null&&days<=60&&['active','placed','approved'].includes(String(P.status||'active').toLowerCase()))?`<span class="ev-pill warn"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Expiring</span>`:(P.status?statusBadge(P.status):'');
+    body=`<div class="pol-ov ev-ov" style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start">
       <div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Linked Policy</div><div class="card-body">
-          <div style="display:flex;align-items:center;justify-content:space-between"><a onclick="openPolicy(${P.id})" style="font-size:15px;font-weight:700">${dash(P.policy_number)}</a>${P.status?statusBadge(P.status):''}</div>
-          <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.3px;margin-top:12px">Policy Holder</div><div style="font-weight:600">${dash(P.insured_name)}</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:13px">
-            <div><div class="muted" style="font-size:11px;text-transform:uppercase">Policy Ref</div><div>${dash(P.policy_ref)}</div></div>
-            <div><div class="muted" style="font-size:11px;text-transform:uppercase">Line of Business</div><div>${dash(P.product)}</div></div>
-            <div><div class="muted" style="font-size:11px;text-transform:uppercase">Period</div><div>${P.inception_date?fmt(P.inception_date)+' – '+fmt(P.expiry_date):'—'}</div></div>
-            <div><div class="muted" style="font-size:11px;text-transform:uppercase">Annual Premium</div><div style="font-weight:700">${P.premium?money(P.premium,P.currency):'—'}</div></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Endorsement Overview<div class="spacer"></div><a class="lnk-btn" onclick="openForm(${E.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">
+          ${g(4,f('Endorsement Sub Type',dash(sub))+f('Endorsement Type',dash(M('endorsement_class')||'Financial'))+f('Endorsement Inception Date',dmy(M('inception_date')||E.effective_date))+f('Endorsement Expiry Date',dmy(M('expiry_date'))))}
+          ${g(4,f('Date of Insurer Notification',dmy(M('insurer_notification_date')))+f('Date of Insurer Confirmation',dmy(M('insurer_confirmation_date')))+f('Insurer Ref Number',dash(M('insurer_ref')))+f('Card Status',dash(M('card_status'))))}
+          ${g(1,f('Summary',dash(M('summary')||E.description)))}
+          <div class="ev-sep"></div>
+          ${g(4,f('Endorsement Handler',dash(M('handler')))+f('Endorsement Ref',dash(M('endorsement_ref')))+f('Created Date',dmy(M('created_date')||E.effective_date))+f('Created By',dash(M('created_by'))))}
+        </div></div>
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Endorsement Financials <span class="ev-ccy">(${ccy})</span><div class="spacer"></div><a class="lnk-btn" onclick="openForm(${E.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">
+          <div class="ev-sub">PREMIUM SUMMARY</div>
+          ${g(2,f('Taxable Premium',amt(M('premium_taxable')))+f('Total Payable','<strong>'+amt(M('payable_amount'))+'</strong>'))}
+          <div class="ev-sep"></div><div class="ev-sub">BROKERAGE SUMMARY</div>
+          ${g(3,f('Brokerage Amount',brAmt!=null?amt(brAmt):'—')+f('Brokerage Rate',brRate!=null?brRate+'%':'—')+f('Brokerage Type',dash(M('brokerage_type')||'Rate')))}
+        </div></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Linked Policy<div class="spacer"></div></div><div class="card-body">
+          <div class="ev-pol">
+            <div class="ev-pol-top"><a onclick="openPolicy(${P.id})">${dash(P.policy_number)}</a>${polPill}</div>
+            <div class="ev-pol-l">Policy Holder</div><div class="ev-pol-v ev-trunc" title="${escAttr(P.insured_name||'')}">${dash(P.insured_name)}</div>
+            <div class="ev-pol-g">
+              <div><div class="ev-pol-l">Policy Ref</div><div class="ev-pol-v">${dash(P.policy_ref)}</div></div>
+              <div><div class="ev-pol-l">Line of Business</div><div class="ev-pol-v">${dash(P.product)}</div></div>
+              <div><div class="ev-pol-l">Period</div><div class="ev-pol-v">${P.inception_date?dmy(P.inception_date)+' – '+dmy(P.expiry_date):'—'}</div></div>
+              <div><div class="ev-pol-l">Annual Premium</div><div class="ev-pol-v" style="font-weight:700">${P.premium?money(P.premium,P.currency):'—'}</div></div>
+            </div>
           </div></div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Covered Entities</div><div class="card-body" style="padding:0"><table><tbody>
-          ${covered.length?covered.map(c=>`<tr><td>${c.name} ${c.code?'<span class="muted" style="font-size:11px">'+c.code+'</span>':''} ${c.primary?'<span class="badge approved" style="font-size:10px">Primary</span>':''}</td></tr>`).join('')
-            :'<tr><td class="muted" style="padding:14px">No covered entities linked.</td></tr>'}</tbody></table></div></div>
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Covered Entities<div class="spacer"></div></div><div class="card-body">
+          ${covered.length?covered.map(c=>{const ce=ENTITIES.find(x=>x.entity_code===c.code);return `<div class="ev-ce" ${ce?`onclick="viewEntity(${ce.id})" style="cursor:pointer"`:''}>${c.primary?`<div class="ev-ce-n ev-trunc" title="${escAttr(c.name)}">${c.name}</div><div class="ev-ce-m">${c.code?`<span>${c.code}</span>`:''}<span class="ev-prim">Primary</span></div>`:`<div class="ev-ce-n">${c.name} ${c.code?`<span class="ev-ce-c">${c.code}</span>`:''}</div>`}</div>`;}).join('')
+            :'<div class="muted" style="font-size:12.5px">No covered entities linked.</div>'}
+        </div></div>
       </div></div>`;
   } else if(endViewTab==='members'){
     const removal=(E.meta&&E.meta.removal)||[];
@@ -1076,43 +1130,44 @@ function viewEndView(){
       <div class="card-body" style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);font-size:12px">
         <span class="muted">Items per page:</span><select style="width:70px"><option>10</option></select>
         <div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${removal.length?('1 - '+removal.length+' of '+removal.length+' member'+(removal.length>1?'s':'')):'0 members'}</span></div></div>`;
+  } else if(endViewTab==='invoices'){
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Invoices (${evInv.length})<br><span class="muted" style="font-weight:400;font-size:12px">Insurer and brokerage tax invoices, VAT breakdown, and review validation for ${E.endorsement_number}</span></div><div class="spacer"></div><a class="btn" onclick="addInvoiceModal(${P.id||0},${E.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Invoice</a></div>
+      <div class="card-body" ${evInv.length?'style="padding:0"':''}>${evInv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${evInv.map(i=>`<tr><td><strong>${i.invoice_no}</strong></td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
+        :`<div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg></span></div><div class="pol-empty-t">No Invoices Recorded</div><div class="pol-empty-s">Add Insurer Invoices or Brokerage Tax Invoices with VAT rate, VAT amount, total amount, and review status for ${E.endorsement_number}.</div></div>`}</div></div>`;
   } else {
     const folders=ENDFOLDERS.filter(f=>f.endorsement_id===E.id);
-    const sizeFmt=(kb)=>kb==null?'—':(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB');
-    const q=(window._docQ||'').toLowerCase(), dt=window._docType||'';
-    const mt=(d)=>(!dt||d.document_type===dt)&&(!q||(d.file_name+' '+(d.document_type||'')+' '+(d.uploaded_by||'')).toLowerCase().includes(q));
-    const types=[...new Set(docs.map(d=>d.document_type).filter(Boolean))];
-    const row=(d)=>`<tr><td><a onclick="previewEndDoc(${d.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> ${d.file_name}</a></td><td>${d.document_type?'<span class="badge open">'+d.document_type+'</span>':'—'}</td>
-      <td>${sizeFmt(d.size_kb)}</td><td>${fmt(d.expiry_date)||'—'}</td><td>${fmt(d.uploaded_at)||'—'}</td><td>${d.uploaded_by||'—'}</td>
-      <td class="right"><a title="Actions" onclick="endDocMenu(${d.id},event)" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 6px">⋮</a></td></tr>`;
-    const rootDocs=docs.filter(d=>!d.folder_id&&mt(d));
-    const fblocks=folders.map(fd=>{ const fdocs=docs.filter(d=>d.folder_id===fd.id&&mt(d));
-      return `<tr style="background:#f7fafd"><td colspan="6"><strong><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg> ${fd.name}</strong><span class="badge draft" style="margin-left:8px">${fdocs.length} documents</span></td>
-        <td class="right"><button class="btn sm danger" onclick="delEndFolder(${fd.id})">Remove Folder</button></td></tr>
-        ${fdocs.length?fdocs.map(row).join(''):'<tr><td colspan="7" class="muted" style="padding:14px 16px">Folder is empty.</td></tr>'}`;}).join('');
-    body=`<div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> Linked Documents
-        <span class="muted" style="font-weight:400;font-size:12px;flex:1;margin-left:10px">Endorsement slips, approvals, and member schedules linked to ${E.endorsement_number}</span>
-        <button class="btn secondary" onclick="newEndFolder()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg> New Folder</button>
-        <button class="btn" style="margin-left:8px" onclick="uploadEndDoc(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Upload Document</button></div>
-      <div class="card-body">
-        <div class="toolbar"><input id="docq" placeholder="Search folders and documents by name, type, or uploader…" style="flex:1;min-width:280px" value="${window._docQ||''}" oninput="window._docQ=this.value;shell();setTimeout(()=>{const e=$('#docq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},0)">
-          <select onchange="window._docType=this.value;shell()"><option value="">All Document Types</option>${types.map(t=>`<option ${t===dt?'selected':''}>${t}</option>`).join('')}</select></div>
-        <table><thead><tr><th>Document</th><th>Document Type</th><th>Size</th><th>Expiry Date</th><th>Upload Date</th><th>Uploaded By</th><th></th></tr></thead>
-        <tbody>${fblocks}${rootDocs.map(row).join('')}${(!folders.length&&!rootDocs.length)?'<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">No linked documents yet.</td></tr>':''}</tbody></table>
-      </div></div>`;
+    const sizeFmt=(kb)=>kb==null?'—':(kb>=1024?(kb/1024).toFixed(1).replace(/\.0$/,'')+' MB':kb+' KB');
+    const q=(window._docQ||'').toLowerCase().trim(), dt=window._docType||'';
+    const ok=(d)=>(!dt||d.document_type===dt)&&(!q||[d.file_name,d.document_type,d.uploaded_by].join(' ').toLowerCase().includes(q));
+    const types=[...new Set(evDocs.map(d=>d.document_type).filter(Boolean))].sort();
+    const menu=(d)=>d._src==='endorsement'?`endDocMenu(${d.id},event)`:`entDocMenu('${d._src}',${d.id},${d._rid},event)`;
+    const row=(d)=>`<tr><td><span class="doc-name"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#d64545" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg> <a class="ev-doc-a" ${d._src==='endorsement'?`onclick="previewEndDoc(${d.id})"`:''} title="${escAttr(d.file_name)}">${d.file_name}</a><span class="doc-link" title="Linked to ${d._links} records"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> ${d._links}</span></span></td><td>${d.document_type?`<span class="doc-type">${d.document_type}</span>`:'—'}</td><td class="doc-muted">${sizeFmt(d.size_kb)}</td><td class="doc-muted">${d.expiry_date?dmy(d.expiry_date):'—'}</td><td class="doc-muted">${d.uploaded_at?dmy(d.uploaded_at):'—'}</td><td>${d.uploaded_by||'<span class="muted">—</span>'}</td><td class="right" style="width:44px"><a class="row-dots" title="Actions" onclick="${menu(d)}"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></a></td></tr>`;
+    const showF=!q&&!dt;
+    const fblocks=showF?folders.map(fd=>{ const fdocs=evDocs.filter(d=>d._src==='endorsement'&&d.folder_id===fd.id);
+      return `<tr style="background:#f7fafd"><td colspan="6"><strong><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg> ${fd.name}</strong> <span class="doc-type">${fdocs.length}</span></td><td class="right"><a class="rk-act danger" title="Remove folder" onclick="delEndFolder(${fd.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></td></tr>${fdocs.map(row).join('')}`;}).join(''):'';
+    const list=evDocs.filter(d=>ok(d)&&(!showF||!(d._src==='endorsement'&&d.folder_id&&folders.some(x=>x.id===d.folder_id))));
+    const shown=evDocs.filter(ok).length;
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> Linked Documents<br><span class="muted" style="font-weight:400;font-size:12px">Endorsement slips, approvals, and member schedules linked to ${E.endorsement_number}</span></div><div class="spacer"></div><a class="btn secondary" onclick="newEndFolder()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/><path d="M12 11v6M9 14h6"/></svg> New Folder</a><a class="btn" onclick="uploadEndDoc(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Upload Document</a></div>
+      ${(folders.length||evDocs.length)?`<div class="card-body"><div class="toolbar" style="margin:0">
+        <input id="docq" placeholder="Search folders and documents by name, type, or uploader..." style="flex:1;min-width:240px" value="${escAttr(window._docQ||'')}" oninput="window._docQ=this.value;shell();setTimeout(()=>{const e=$('#docq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},0)">
+        <select style="width:190px" onchange="window._docType=this.value;shell()"><option value="">All Document Types</option>${types.map(t=>`<option ${t===dt?'selected':''}>${t}</option>`).join('')}</select></div></div>
+      <div class="card-body" style="padding:0"><table><thead><tr><th>Document</th><th>Document Type</th><th>Size</th><th>Expiry Date</th><th>Upload Date</th><th>Uploaded By</th><th></th></tr></thead><tbody>
+        ${fblocks}${list.length?list.map(row).join(''):(fblocks?'':'<tr><td colspan="7" class="muted" style="padding:28px;text-align:center">No documents match your search or filter.</td></tr>')}</tbody></table></div>
+      <div class="card-body doc-foot"><span>Tip: Drag and drop a file anywhere onto this list to upload and attach metadata.</span><div class="spacer"></div><span class="doc-count">${shown} document${shown===1?'':'s'}</span></div>`
+      :`<div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg></span></div><div class="pol-empty-t">No Linked Documents Yet</div><div class="pol-empty-s">Drag and drop a file directly here, or click <strong>Upload Document</strong> to store a file and link it to this record.</div></div></div>`}</div>`;
   }
+  const bn=(n)=>n?` <span class="tab-count">${n}</span>`:'';
+  const evTabs=[['overview','Overview'],...(isMemberEnd?[['members','Members'+bn((mt.removal&&mt.removal.length)||members.length)]]:[]),['invoices','Invoices'+bn(evInv.length)],['documents','Documents'+bn(evDocs.length)]];
   $('#pc').innerHTML=`
-    <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
-      <div><div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:20px;color:var(--brand)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Endorsement: ${E.endorsement_number}</h2>${statusBadge(E.status)}</div>
-        <p class="muted" style="margin:4px 0 0;font-size:13px">${dash(P.policy_number)} • ${dash(P.product)} • ${dash(P.insured_name)} • Effective: ${fmt(E.effective_date)}</p></div>
-      <div class="spacer"></div><a class="btn secondary" onclick="go('end-'+listLob)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back to Endorsements</a>
+    <div class="card ev-head" style="margin-bottom:16px"><div class="card-body">
+      <div style="min-width:0"><div class="ev-title"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg><span>Endorsement: ${E.endorsement_number}</span>${statusBadge(E.status)}</div>
+        <div class="ev-meta"><a onclick="openPolicy(${P.id})">${dash(P.policy_number)}</a><span>•</span>${dash(P.product)}<span>•</span>${dash(P.insured_name)}<span>•</span>Effective: ${dmy(E.effective_date)}</div></div>
+      <div class="spacer"></div>
+      <a class="btn secondary" onclick="go('end-'+listLob)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back to Endorsements</a>
       ${['placed','cancelled','rejected','approved'].includes(E.status)?'':`<button class="btn" onclick="setEndStatus('placed')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Place Endorsement</button>`}
-      <a class="btn secondary" title="More" onclick="endMenu(${E.id},event)" style="padding:7px 11px;font-size:18px;line-height:1">⋮</a></div></div>
-    <div class="tabs">
-      <div class="tab ${endViewTab==='overview'?'active':''}" onclick="endViewTab='overview';shell()">Overview</div>
-      ${isMemberEnd?`<div class="tab ${endViewTab==='members'?'active':''}" onclick="endViewTab='members';shell()">Members${(mt.removal&&mt.removal.length)?' <span class="badge draft">'+mt.removal.length+'</span>':(members.length?' <span class="badge draft">'+members.length+'</span>':'')}</div>`:''}
-      <div class="tab ${endViewTab==='documents'?'active':''}" onclick="endViewTab='documents';shell()">Documents${docs.length?' <span class="badge draft">'+docs.length+'</span>':''}</div>
-    </div>${body}`;
+      <a class="btn secondary ev-more" title="More" onclick="endMenu(${E.id},event)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></a></div></div>
+    <div class="tabs ent-view-tabs">${evTabs.map(([k,l])=>`<div class="tab ${k===endViewTab?'active':''}" onclick="endViewTab='${k}';shell()">${l}</div>`).join('')}</div>
+    <div class="${endViewTab==='overview'?'':'ent-view-body'}">${body}</div>`;
 }
 function endDocMenu(id,ev){ ev.stopPropagation(); closeEntMenu();
   const r=ev.currentTarget.getBoundingClientRect();
@@ -2812,7 +2867,7 @@ function viewPolicy(){
         <span class="muted">Items per page:</span><select style="width:70px"><option>10</option><option>25</option><option>50</option></select>
         <div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${members.length} members</span></div></div>`;
   } else if(polTab==='invoices'){
-    const inv=POLINVOICES.filter(i=>i.policy_id===P.id);
+    const inv=POLINVOICES.filter(i=>i.policy_id===P.id&&!i.endorsement_id);
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Invoices (${inv.length})<br><span class="muted" style="font-weight:400;font-size:12px">Insurer and brokerage tax invoices, VAT breakdown, and review validation for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="addInvoiceModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Invoice</a></div>
       <div class="card-body">${inv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${inv.map(i=>`<tr><td><strong>${i.invoice_no}</strong></td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
         :`<div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg></span></div><div class="pol-empty-t">No Invoices Recorded</div><div class="pol-empty-s">Add Insurer Invoices or Brokerage Tax Invoices with VAT rate, VAT amount, total amount, and review status for ${P.policy_number}.</div></div>`}</div></div>`;
@@ -2868,7 +2923,7 @@ function viewPolicy(){
 function polEndFilter(){ const q=(document.getElementById('pef-q')||{}).value||'', st=(document.getElementById('pef-s')||{}).value||'', f=(document.getElementById('pef-f')||{}).value||'', t=(document.getElementById('pef-t')||{}).value||'';
   let n=0; document.querySelectorAll('#pef-body tr[data-q]').forEach(r=>{ const d=r.dataset.d; const ok=(!q||r.dataset.q.includes(q.toLowerCase().trim()))&&(!st||r.dataset.s===st)&&(!f||(d&&d>=f))&&(!t||(d&&d<=t)); r.style.display=ok?'':'none'; if(ok)n++; });
   const none=document.getElementById('pef-none'); if(none) none.style.display=n?'none':''; }
-function addInvoiceModal(pid){ const P=POLICIES.find(p=>p.id===pid)||{}; const cur=P.currency||'AED';
+function addInvoiceModal(pid,eid){ const P=POLICIES.find(p=>p.id===pid)||{}; const E=eid?ENDS.find(x=>x.id===eid):null; const cur=(E&&E.meta&&E.meta.currency)||P.currency||'AED';
   _ov(`<div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Add Invoice<div class="spacer"></div><a class="lnk-btn" onclick="document.getElementById('place-ov').remove()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div><div class="card-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div class="field"><label>Invoice Type <span style="color:var(--danger)">*</span></label><select id="ai-type" style="width:100%"><option>Insurer Invoice</option><option>Brokerage Tax Invoice</option></select></div>
@@ -2881,13 +2936,13 @@ function addInvoiceModal(pid){ const P=POLICIES.find(p=>p.id===pid)||{}; const c
       <div class="field"><label>Total Amount</label><input id="ai-tot" style="width:100%" readonly></div>
       <div class="field"><label>Review Status</label><select id="ai-rev" style="width:100%"><option>Pending Review</option><option>Validated</option><option>Rejected</option></select></div>
     </div><div id="ai-err" class="hidden" style="color:var(--danger);font-size:13px;margin-top:6px"></div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><a class="btn secondary" onclick="document.getElementById('place-ov').remove()">Cancel</a><a class="btn" onclick="saveInvoice(${pid})">Save Invoice</a></div></div>`,620); }
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><a class="btn secondary" onclick="document.getElementById('place-ov').remove()">Cancel</a><a class="btn" onclick="saveInvoice(${pid},${eid||0})">Save Invoice</a></div></div>`,620); }
 function aiCalc(){ const a=Number(document.getElementById('ai-amt').value||0), r=Number(document.getElementById('ai-rate').value||0); const v=a*r/100;
   document.getElementById('ai-vat').value=v.toFixed(2); document.getElementById('ai-tot').value=(a+v).toFixed(2); }
-function saveInvoice(pid){ const g=id=>document.getElementById(id).value.trim(); const no=g('ai-no'), amt=g('ai-amt');
+function saveInvoice(pid,eid){ const g=id=>document.getElementById(id).value.trim(); const no=g('ai-no'), amt=g('ai-amt');
   if(!no||amt===''){ const e=document.getElementById('ai-err'); e.textContent='Invoice No and Amount are required.'; e.classList.remove('hidden'); return; }
   const a=Number(amt), r=Number(g('ai-rate')||0), v=Math.round(a*r)/100;
-  POLINVOICES.push({id:++polInvSeq,policy_id:pid,type:g('ai-type'),invoice_no:no,invoice_date:g('ai-date'),currency:g('ai-cur')||'AED',amount:a,vat_rate:r,vat_amount:v,total:a+v,review_status:g('ai-rev'),created_at:new Date().toISOString().slice(0,10)});
+  POLINVOICES.push({id:++polInvSeq,policy_id:pid,...(eid?{endorsement_id:eid}:{}),type:g('ai-type'),invoice_no:no,invoice_date:g('ai-date'),currency:g('ai-cur')||'AED',amount:a,vat_rate:r,vat_amount:v,total:a+v,review_status:g('ai-rev'),created_at:new Date().toISOString().slice(0,10)});
   document.getElementById('place-ov').remove(); shell(); }
 function removeInvoice(id){ if(!confirm('Remove this invoice?')) return; POLINVOICES=POLINVOICES.filter(i=>i.id!==id); shell(); }
 let rkPid=null, rkList=[], rkSel=0;
