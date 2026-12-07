@@ -96,7 +96,8 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .nav-collapse { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #3b4a5e; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
 .nav-collapse svg { width: 18px; height: 18px; stroke-width: 2; }
 .nav-collapse:hover { background: #f1f5fa; color: var(--brand); }
-.nav .nav-caret { display: inline-flex; color: #8b97a8; padding: 2px; }
+.nav .nav-caret { display: inline-flex; color: #8b97a8; padding: 2px; border-radius: 4px; cursor: pointer; }
+.nav .nav-caret:hover { background: rgba(15,42,90,.08); color: var(--brand); }
 .nav .nav-caret .ic { width: 16px; height: 16px; }
 .nav .nav-ic { display: inline-flex; width: 18px; justify-content: center; flex-shrink: 0; }
 .nav-empty { padding: 10px 14px; color: var(--muted); font-size: 13px; }
@@ -784,7 +785,7 @@ function navHtml(activeKey){
   const hit=(...t)=>{ const h=t.join(' ').toLowerCase(); return toks.every(x=>h.includes(x)); };
   const a=(k,l,icon)=>`<a class="${k===activeKey?'active':''}" title="${l}" onclick="navGo('${k}')"><span class="nav-ic">${icon}</span><span class="nav-label">${l}</span></a>`;
   const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
-  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" title="${l}" aria-expanded="${open}" onclick="toggleNav('${key}')"><span class="nav-ic">${icon}</span><span class="nav-label" style="flex:1">${l}</span><span class="nav-caret"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="${open?'m6 9 6 6 6-6':'m9 6 6 6-6 6'}"/></svg></span></a>`;
+  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" title="${l}" aria-expanded="${open}" onclick="navOpen['${key}']=true;navGo('${navk}')"><span class="nav-ic">${icon}</span><span class="nav-label" style="flex:1">${l}</span><span class="nav-caret" title="${open?'Collapse':'Expand'}" onclick="event.stopPropagation();toggleNav('${key}')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="${open?'m6 9 6 6 6-6':'m9 6 6 6-6 6'}"/></svg></span></a>`;
   let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l,icon])=>a(k,l,icon)).join('');
   NAV_GROUPS.forEach(([key,l,icon,kw])=>{
     const active=activeKey.indexOf(key+'-')===0, groupHit=!q||hit(l,kw);
