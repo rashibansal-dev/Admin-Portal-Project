@@ -340,14 +340,20 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .em-grid select,.em-grid input{width:100%;box-sizing:border-box;height:32px;font-size:12px;border:1px solid #d9dfe7;border-radius:6px;background-color:#fff}
 .em-grid input{padding:0 10px;line-height:30px}
 .em-grid select{appearance:none;-webkit-appearance:none;padding:0 28px 0 10px;line-height:30px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6b7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 14px}
-.em-card .ent-foot .btn{height:32px;padding:0 14px;font-size:12.5px}
-.em-card .ent-foot .btn .ic{width:14px;height:14px}
+.em-card .ent-foot .btn,.ai-card .ent-foot .btn{height:32px;padding:0 14px;font-size:12.5px}
+.em-card .ent-foot .btn .ic,.ai-card .ent-foot .btn .ic{width:14px;height:14px}
 .em-note{display:flex;align-items:center;gap:4px;font-size:10.5px;margin-top:4px}
 .em-note .ic{width:12px;height:12px}
 .em-note.warn{color:#c2410c}
 .em-note.ok{color:#1a7f4b}
 .em-body{margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:11.5px;line-height:1.55;color:var(--text);word-break:break-word}
 .em-card .ent-foot .btn:disabled{opacity:.55;cursor:not-allowed}
+.ent-card .ent-body.ai-body{padding:18px 22px 16px;min-height:0}
+.ai-opt{font-weight:400;color:#7a8aa8}
+.ai-box{border:1px solid var(--border);border-radius:8px;background:#f8fafc;padding:12px 14px;margin:2px 0 14px}
+.ai-box .field{margin-bottom:10px}
+.ai-ro .pf-cur{background:#eef2f7}
+.ent-card .ent-body.pol-form .ai-ro input{background:#eef2f7;font-weight:600;cursor:default}
 .ne-lock{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;box-sizing:border-box;padding:0 10px;border:1px solid #d9dfe7;border-radius:6px;background:#eef2f7;font-size:12.5px;font-weight:600;color:var(--heading);cursor:not-allowed}
 .ne-lock span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ne-lock .ic{width:14px;height:14px;color:#8b97a8;flex-shrink:0}
@@ -1139,7 +1145,7 @@ function viewEndView(){
         <div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${removal.length?('1 - '+removal.length+' of '+removal.length+' member'+(removal.length>1?'s':'')):'0 members'}</span></div></div>`;
   } else if(endViewTab==='invoices'){
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Invoices (${evInv.length})<br><span class="muted" style="font-weight:400;font-size:12px">Insurer and brokerage tax invoices, VAT breakdown, and review validation for ${E.endorsement_number}</span></div><div class="spacer"></div><a class="btn" onclick="addInvoiceModal(${P.id||0},${E.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Invoice</a></div>
-      <div class="card-body" ${evInv.length?'style="padding:0"':''}>${evInv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${evInv.map(i=>`<tr><td><strong>${i.invoice_no}</strong></td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
+      <div class="card-body" ${evInv.length?'style="padding:0"':''}>${evInv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${evInv.map(i=>`<tr><td><strong>${i.invoice_no||'—'}</strong>${i.form&&i.form!=='Original'?` <span class="muted" style="font-size:11px">(${i.form})</span>`:''}</td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
         :`<div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg></span></div><div class="pol-empty-t">No Invoices Recorded</div><div class="pol-empty-s">Add Insurer Invoices or Brokerage Tax Invoices with VAT rate, VAT amount, total amount, and review status for ${E.endorsement_number}.</div></div>`}</div></div>`;
   } else {
     const folders=ENDFOLDERS.filter(f=>f.endorsement_id===E.id);
@@ -2896,7 +2902,7 @@ function viewPolicy(){
   } else if(polTab==='invoices'){
     const inv=POLINVOICES.filter(i=>i.policy_id===P.id&&!i.endorsement_id);
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Invoices (${inv.length})<br><span class="muted" style="font-weight:400;font-size:12px">Insurer and brokerage tax invoices, VAT breakdown, and review validation for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="addInvoiceModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Invoice</a></div>
-      <div class="card-body">${inv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${inv.map(i=>`<tr><td><strong>${i.invoice_no}</strong></td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
+      <div class="card-body">${inv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Invoice Date</th><th class="right">Amount</th><th class="right">VAT Rate</th><th class="right">VAT Amount</th><th class="right">Total</th><th>Review Status</th><th></th></tr></thead><tbody>${inv.map(i=>`<tr><td><strong>${i.invoice_no||'—'}</strong>${i.form&&i.form!=='Original'?` <span class="muted" style="font-size:11px">(${i.form})</span>`:''}</td><td>${i.type}</td><td>${dmy(i.invoice_date)}</td><td class="right">${money(i.amount,i.currency)}</td><td class="right">${i.vat_rate}%</td><td class="right">${money(i.vat_amount,i.currency)}</td><td class="right"><strong>${money(i.total,i.currency)}</strong></td><td><span class="badge ${i.review_status==='Validated'?'approved':(i.review_status==='Rejected'?'rejected':'pending')}">${i.review_status}</span></td><td class="right"><a onclick="removeInvoice(${i.id})" style="color:var(--danger);cursor:pointer">Remove</a></td></tr>`).join('')}</tbody></table>`
         :`<div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg></span></div><div class="pol-empty-t">No Invoices Recorded</div><div class="pol-empty-s">Add Insurer Invoices or Brokerage Tax Invoices with VAT rate, VAT amount, total amount, and review status for ${P.policy_number}.</div></div>`}</div></div>`;
   } else if(polTab==='payment'){
     const tp=risks.reduce((s,r)=>s+Number(r.taxable||0),0), tpay=risks.reduce((s,r)=>s+Number(r.total_payable||0),0);
@@ -2950,27 +2956,46 @@ function viewPolicy(){
 function polEndFilter(){ const q=(document.getElementById('pef-q')||{}).value||'', st=(document.getElementById('pef-s')||{}).value||'', f=(document.getElementById('pef-f')||{}).value||'', t=(document.getElementById('pef-t')||{}).value||'';
   let n=0; document.querySelectorAll('#pef-body tr[data-q]').forEach(r=>{ const d=r.dataset.d; const ok=(!q||r.dataset.q.includes(q.toLowerCase().trim()))&&(!st||r.dataset.s===st)&&(!f||(d&&d>=f))&&(!t||(d&&d<=t)); r.style.display=ok?'':'none'; if(ok)n++; });
   const none=document.getElementById('pef-none'); if(none) none.style.display=n?'none':''; }
-function addInvoiceModal(pid,eid){ const P=POLICIES.find(p=>p.id===pid)||{}; const E=eid?ENDS.find(x=>x.id===eid):null; const cur=(E&&E.meta&&E.meta.currency)||P.currency||'AED';
-  _ov(`<div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg> Add Invoice<div class="spacer"></div><a class="lnk-btn" onclick="document.getElementById('place-ov').remove()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div><div class="card-body">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-      <div class="field"><label>Invoice Type <span style="color:var(--danger)">*</span></label><select id="ai-type" style="width:100%"><option>Insurer Invoice</option><option>Brokerage Tax Invoice</option></select></div>
-      <div class="field"><label>Invoice No <span style="color:var(--danger)">*</span></label><input id="ai-no" style="width:100%" placeholder="e.g. INV-ZUR-0001"></div>
-      <div class="field"><label>Invoice Date</label><input id="ai-date" type="date" style="width:100%"></div>
-      <div class="field"><label>Currency</label><input id="ai-cur" style="width:100%" value="${cur}"></div>
-      <div class="field"><label>Amount (excl. VAT) <span style="color:var(--danger)">*</span></label><input id="ai-amt" type="number" min="0" step="0.01" style="width:100%" oninput="aiCalc()"></div>
-      <div class="field"><label>VAT Rate (%)</label><input id="ai-rate" type="number" min="0" step="0.01" value="5" style="width:100%" oninput="aiCalc()"></div>
-      <div class="field"><label>VAT Amount</label><input id="ai-vat" style="width:100%" readonly></div>
-      <div class="field"><label>Total Amount</label><input id="ai-tot" style="width:100%" readonly></div>
-      <div class="field"><label>Review Status</label><select id="ai-rev" style="width:100%"><option>Pending Review</option><option>Validated</option><option>Rejected</option></select></div>
-    </div><div id="ai-err" class="hidden" style="color:var(--danger);font-size:13px;margin-top:6px"></div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><a class="btn secondary" onclick="document.getElementById('place-ov').remove()">Cancel</a><a class="btn" onclick="saveInvoice(${pid},${eid||0})">Save Invoice</a></div></div>`,620); }
-function aiCalc(){ const a=Number(document.getElementById('ai-amt').value||0), r=Number(document.getElementById('ai-rate').value||0); const v=a*r/100;
-  document.getElementById('ai-vat').value=v.toFixed(2); document.getElementById('ai-tot').value=(a+v).toFixed(2); }
-function saveInvoice(pid,eid){ const g=id=>document.getElementById(id).value.trim(); const no=g('ai-no'), amt=g('ai-amt');
-  if(!no||amt===''){ const e=document.getElementById('ai-err'); e.textContent='Invoice No and Amount are required.'; e.classList.remove('hidden'); return; }
-  const a=Number(amt), r=Number(g('ai-rate')||0), v=Math.round(a*r)/100;
-  POLINVOICES.push({id:++polInvSeq,policy_id:pid,...(eid?{endorsement_id:eid}:{}),type:g('ai-type'),invoice_no:no,invoice_date:g('ai-date'),currency:g('ai-cur')||'AED',amount:a,vat_rate:r,vat_amount:v,total:a+v,review_status:g('ai-rev'),created_at:new Date().toISOString().slice(0,10)});
-  document.getElementById('place-ov').remove(); shell(); }
+function addInvoiceModal(pid,eid){ const P=POLICIES.find(p=>p.id===pid)||{}; const E=eid?ENDS.find(x=>x.id===eid):null;
+  const cur=(E&&E.meta&&E.meta.currency)||P.currency||'AED'; const ref=E?E.endorsement_number:(P.policy_number||'');
+  const today=new Date().toISOString().slice(0,10);
+  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M14.5 8H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 6.5v1.5M12 14v1.5"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">Add Invoice</div><div class="ent-sub">Record invoice details, VAT calculation, and validation status for ${ref}</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="card-body ent-body pol-form ai-body">
+      <div class="pf-grid c2">
+        <div class="field"><label>Type</label><select id="ai-type">${o(['Insurer Invoice','Brokerage Tax Invoice'],'Insurer Invoice')}</select></div>
+        <div class="field"><label>Form</label><select id="ai-form">${o(['Original','Credit Note','Debit Note','Revised'],'Original')}</select></div>
+        <div class="field"><label>Invoice Number <span class="ai-opt">(Optional)</span></label><input id="ai-no" placeholder="e.g. INV-ZUR-0001"></div>
+        <div class="field"><label>Date</label><input id="ai-date" type="date" value="${today}"></div>
+      </div>
+      <div class="ai-box"><div class="pf-grid c2">
+        <div class="field"><label>Amount</label><div class="rk-pre"><span class="pf-cur">${cur}</span><input id="ai-amt" type="number" min="0" step="any" value="0" oninput="aiCalc()"></div></div>
+        <div class="field"><label>VAT Rate (%)</label><input id="ai-rate" type="number" min="0" step="any" value="5" oninput="aiCalc()"></div>
+        <div class="field"><label>VAT Amount</label><div class="rk-pre"><span class="pf-cur">${cur}</span><input id="ai-vat" type="number" min="0" step="any" value="0" oninput="this.dataset.manual=1;aiCalc(true)"></div></div>
+        <div class="field"><label>Total Amount</label><div class="rk-pre ai-ro"><span class="pf-cur">${cur}</span><input id="ai-tot" value="0.00" readonly tabindex="-1"></div></div>
+      </div></div>
+      <div class="field"><label>Validation</label><select id="ai-rev">${o(['Not Reviewed','Validated','Rejected'],'Not Reviewed')}</select></div>
+      <input type="hidden" id="ai-cur" value="${cur}">
+      <div id="ai-err" class="hidden" style="color:var(--danger);font-size:12.5px;margin-top:-4px"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveInvoice(${pid},${eid||0})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Add Invoice</button>
+    </div>`;
+  const ov=_ov(html,460); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card','ai-card'); card.style.overflow='hidden'; card.style.maxHeight=''; } }
+function aiCalc(vatEdited){ const n=id=>Number((document.getElementById(id)||{}).value||0); const a=n('ai-amt'), r=n('ai-rate'); const vEl=document.getElementById('ai-vat');
+  if(vEl&&!vatEdited){ vEl.dataset.manual=''; vEl.value=Math.round(a*r)/100; }
+  document.getElementById('ai-tot').value=(a+n('ai-vat')).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function saveInvoice(pid,eid){ const g=id=>((document.getElementById(id)||{}).value||'').trim(); const err=document.getElementById('ai-err');
+  const a=Number(g('ai-amt')||0), r=Number(g('ai-rate')||0), v=Number(g('ai-vat')||0);
+  if(!(a>0)){ err.textContent='Enter an invoice amount greater than 0.'; err.classList.remove('hidden'); return; }
+  POLINVOICES.push({id:++polInvSeq,policy_id:pid,...(eid?{endorsement_id:eid}:{}),type:g('ai-type'),form:g('ai-form'),invoice_no:g('ai-no'),invoice_date:g('ai-date'),currency:g('ai-cur')||'AED',amount:a,vat_rate:r,vat_amount:Math.round(v*100)/100,total:Math.round((a+v)*100)/100,review_status:g('ai-rev'),created_at:new Date().toISOString().slice(0,10)});
+  closeOv(); shell(); }
 function removeInvoice(id){ if(!confirm('Remove this invoice?')) return; POLINVOICES=POLINVOICES.filter(i=>i.id!==id); shell(); }
 let rkPid=null, rkList=[], rkSel=0;
 const RK_SUBLINES=['Fire & Allied Perils','Property All Risks','Business Interruption','Machinery Breakdown','Contractors All Risks','Money','Fidelity Guarantee','Public Liability','Marine Cargo','Motor Fleet','SME','Group Medical','Group Life'];
