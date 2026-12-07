@@ -269,6 +269,23 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .lnk-btn:hover{text-decoration:underline}
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3d4a5c;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 .pol-ov .card > .card-head{border-bottom:0}
+.ent-card .ent-body.cm-body{padding:22px 22px 20px;min-height:0}
+.cm-wrap{margin-bottom:0}
+.ent-card .cm-wrap .svc-table th.right{text-align:right}
+.ent-card .cm-wrap .svc-table td{padding:8px 12px}
+.cm-prod{display:flex;align-items:center;gap:8px}
+.cm-gap{width:44px;flex-shrink:0}
+.cm-prod .pol-handler{margin-left:0;flex-shrink:0;width:44px;text-align:center;padding:2px 0}
+.cm-share{display:inline-flex;align-items:center;gap:6px}
+.ent-card .ent-body .cm-share input:not([type=checkbox]){width:86px;height:30px;text-align:right;padding:0 9px}
+.cm-share span{font-size:12px;color:#5c6b7e}
+.cm-bottom{display:flex;align-items:center;gap:10px;margin-top:16px}
+.cm-bottom .lnk-btn{font-size:13px}
+.cm-even{font-size:10.5px;font-weight:600;color:#5c6b7e;cursor:pointer}
+.cm-even:hover{color:var(--brand);text-decoration:underline}
+.cm-total{font-size:12px;font-weight:700;padding:4px 9px;border-radius:5px;border:1px solid #a7e0c0;background:#ecfaf2;color:#1a7f4b}
+.cm-wrap .rk-act{color:#8b97a8}
+.cm-total.bad{border-color:#f2c4c4;background:#fdf1f1;color:#b42318}
 .lnk-bar{padding:10px 12px;border-bottom:1px solid var(--border-soft)}
 .lnk-bar .toolbar input,.lnk-bar .toolbar select{height:32px;font-size:12.5px;border-radius:6px;border-color:#d9dfe7}
 .lnk-bar .toolbar input{padding-left:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center / 14px}
@@ -2541,7 +2558,7 @@ function viewPolicy(){
           <table><thead><tr><th></th><th>Handler</th><th>Manager</th></tr></thead><tbody>
           ${POL_SVC_ROLES.map(role=>{const t=svcOf(role);return `<tr><td style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.3px;color:var(--muted)">${role}</td><td>${t.handler||'—'}</td><td>${t.manager||'—'}</td></tr>`;}).join('')}
           </tbody></table></div></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> Producers Commission Sharing <div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body"><div class="pol-tbl">
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> Producers Commission Sharing <div class="spacer"></div><a class="lnk-btn" onclick="commissionModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body"><div class="pol-tbl">
           <table><thead><tr><th>Producer</th><th class="right">Share (%)</th></tr></thead><tbody>
           ${comm.length?comm.map(c=>`<tr><td>${c.producer} ${c.handler?'<span class="pol-handler">Handler</span>':''}</td><td class="right">${c.share}%</td></tr>`).join('')
             :'<tr><td colspan="2" class="muted" style="padding:14px">No commission sharing defined.</td></tr>'}</tbody></table></div></div></div>
@@ -2775,6 +2792,43 @@ function linkEntitiesSave(){ if(!lnkSel.size) return; const P=POLICIES.find(p=>p
   P.linked_entities=[...new Set([...(P.linked_entities||[]),...lnkSel])].filter(id=>id!==P.entity_id);
   closeOv(); shell(); }
 function unlinkEntity(pid,eid){ const P=POLICIES.find(p=>p.id===pid); if(!P||!confirm('Unlink this entity from the policy?')) return; P.linked_entities=(P.linked_entities||[]).filter(i=>i!==eid); shell(); }
+let cmPid=null, cmRows=[];
+function commissionModal(pid){ cmPid=pid; const P=POLICIES.find(p=>p.id===pid)||{};
+  cmRows=(P.commission||[]).map(c=>({producer:c.producer||'',share:Number(c.share||0),handler:!!c.handler}));
+  if(!cmRows.length){ const ent=ENTITIES.find(e=>e.id===P.entity_id); const h=(((ent&&ent.servicing_team)||[]).find(t=>t.role==='Producer')||{}).handler||''; cmRows=[{producer:h,share:100,handler:true}]; }
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">Producers Commission Sharing</div><div class="ent-sub">Configure producer commission split for ${P.policy_number||''} (total must equal 100%)</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="card-body ent-body cm-body">
+      <datalist id="cm-people">${svcPeople().map(n=>`<option value="${escAttr(n)}">`).join('')}</datalist>
+      <div class="svc-wrap cm-wrap"><table class="svc-table"><thead><tr><th>Producer</th><th class="right" style="width:140px">Share (%)</th><th style="width:44px"></th></tr></thead><tbody id="cm-rows"></tbody></table></div>
+      <div class="cm-bottom"><a class="lnk-btn" onclick="cmRows.push({producer:'',share:0,handler:false});renderCmRows()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Producer</a><a class="cm-even" id="cm-even" onclick="cmSplitEven()">Split Evenly</a><div class="spacer"></div><span class="cm-total" id="cm-total"></span></div>
+      <div id="cm-err" class="hidden" style="color:var(--danger);font-size:12.5px;margin-top:8px"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveCommission()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save Split</button>
+    </div>`;
+  const ov=_ov(html,580); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  renderCmRows(); }
+function renderCmRows(){ const el=document.getElementById('cm-rows'); if(!el) return;
+  el.innerHTML=cmRows.map((r,i)=>`<tr><td><div class="cm-prod"><div class="svc-input" style="flex:1"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input list="cm-people" autocomplete="off" value="${escAttr(r.producer)}" placeholder="Select producer..." oninput="cmRows[${i}].producer=this.value"><button type="button" class="svc-clr" tabindex="-1" title="Clear" onmousedown="event.preventDefault()" onclick="svcClear(this);cmRows[${i}].producer=''"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>${r.handler?'<span class="pol-handler">Handler</span>':'<span class="cm-gap"></span>'}</div></td>
+    <td class="right"><div class="cm-share"><input type="number" min="0" max="100" step="any" value="${r.share}" oninput="cmRows[${i}].share=Number(this.value||0);cmTotal()"><span>%</span></div></td>
+    <td class="right">${r.handler?'':`<a class="rk-act danger" title="Remove" onclick="cmRows.splice(${i},1);renderCmRows()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></a>`}</td></tr>`).join('');
+  const ev=document.getElementById('cm-even'); if(ev) ev.style.display=cmRows.length>1?'':'none';
+  cmTotal(); }
+function cmTotal(){ const t=Math.round(cmRows.reduce((s,r)=>s+Number(r.share||0),0)*100)/100; const el=document.getElementById('cm-total'); if(el){ el.textContent='Total: '+t+'%'; el.classList.toggle('bad',t!==100); } return t; }
+function cmSplitEven(){ const n=cmRows.length; if(!n) return; const each=Math.floor(10000/n)/100; cmRows.forEach(r=>r.share=each); cmRows[0].share=Math.round((100-each*(n-1))*100)/100; renderCmRows(); }
+function saveCommission(){ const err=document.getElementById('cm-err'); const rows=cmRows.map(r=>({...r,producer:String(r.producer||'').trim()}));
+  const fail=(m)=>{ err.textContent=m; err.classList.remove('hidden'); };
+  if(rows.some(r=>!r.producer)) return fail('Select a producer for every row (or remove empty rows).');
+  if(new Set(rows.map(r=>r.producer.toLowerCase())).size!==rows.length) return fail('Each producer can only appear once.');
+  if(cmTotal()!==100) return fail('Shares must add up to exactly 100%.');
+  const P=POLICIES.find(p=>p.id===cmPid); if(!P) return; P.commission=rows.map(r=>({producer:r.producer,share:Number(r.share),handler:!!r.handler}));
+  closeOv(); shell(); }
 let memPolicy=null;
 const GATED='<span class="badge draft" style="font-size:9px;margin-left:4px">GATED</span>';
 const COND='<span class="badge pending" style="font-size:9px;margin-left:4px">COND.</span>';
