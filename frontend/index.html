@@ -1526,7 +1526,10 @@ function openEntity(id){
   showEntTab();
 }
 function closeEntityModal(){ const o=document.getElementById('entity-ov'); if(o) o.remove(); }
-function cancelEntity(){ closeEntityModal(); if(nav!=='entities') go('entities'); }
+function cancelEntity(){
+  if(document.getElementById('entity-ov')){ closeEntityModal(); return; }   // pop-up: stay on the current page
+  go('entities');                                                         // full-page form: back to the list
+}
 
 let entTab='details', entTeam=blankTeam();
 function _entPrep(){
@@ -1628,7 +1631,9 @@ function saveEntity(){
     is_group_entity:$('#egrp').checked,parent_id:g('epa')?+g('epa'):null,servicing_team:entTeam};
   if(entFormId){ Object.assign(ENTITIES.find(x=>x.id===entFormId),data); }
   else{ entSeq++; ENTITIES.push({id:entSeq,entity_code:'EI-'+String(entSeq).padStart(5,'0'),entity_type:'client',status:'active',...data}); }
-  closeEntityModal(); go('entities');
+  const wasModal=!!document.getElementById('entity-ov'); closeEntityModal();
+  if(wasModal && nav==='entity-view') shell();   // edited from the entity's page: stay there, refreshed
+  else go('entities');
 }
 
 function viewEntityImport(){
