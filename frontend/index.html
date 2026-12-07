@@ -1441,13 +1441,13 @@ function newEndModal(pid,eid){
           <div class="field"><label>Premium Taxable</label><div class="rk-pre"><select class="rk-cur ne-cur" onchange="neCcy(this.value)">${o(ccy,eCcy)}</select><input id="ne-tax" type="number" min="0" step="any" placeholder="0" value="${E?nm(EV('premium_taxable')):''}" oninput="neCalc()"></div></div>
           <div class="field"><label>Payable Amount</label><div class="rk-pre"><select class="rk-cur ne-cur" onchange="neCcy(this.value)">${o(ccy,eCcy)}</select><input id="ne-pay" type="number" min="0" step="any" value="${E?(nm(EV('payable_amount'))||0):0}" style="font-weight:700" ${E?'data-manual="1"':''} oninput="this.dataset.manual=1"></div></div>
         </div>
-        <div class="rk-sec rk-line">BROKERAGE</div>
+        ${E?'':`<div class="rk-sec rk-line">BROKERAGE</div>
         <div class="pf-grid c3">
           <div class="field"><label>Type</label><select id="ne-bt" onchange="neCalc()">${o(['Rate','Flat'],E?EV('brokerage_type','Rate'):'Rate')}</select></div>
           <div class="field"><label>Rate (%)</label><input id="ne-br" type="number" min="0" step="any" value="${E?nm(EV('brokerage_rate')):10}" oninput="neCalc()"></div>
           <div class="field"><label>Amount</label><div class="rk-pre"><span class="pf-cur" id="ne-bcur">${eCcy}</span><input id="ne-ba" type="number" min="0" step="any" value="${E?(nm(EV('brokerage_amount'))||0):0}" ${E?'data-manual="1"':''} oninput="this.dataset.manual=1"></div></div>
         </div>
-        <div class="field" style="margin-bottom:0"><input id="ne-brem" placeholder="Brokerage remarks" value="${escAttr(E?EV('brokerage_remarks'):'')}"></div>
+        <div class="field" style="margin-bottom:0"><input id="ne-brem" placeholder="Brokerage remarks" value="${escAttr(E?EV('brokerage_remarks'):'')}"></div>`}
       </div>
       <div class="field"><label>Summary</label><textarea id="ne-sum" rows="3" placeholder="Enter endorsement summary, asset/limit change, wording modification, or leave blank for None...">${E?String(EV('summary',E.description||'')).replace(/</g,'&lt;'):''}</textarea></div>
       <div id="ne-err" class="hidden" style="color:var(--danger);font-size:12.5px;margin-top:-4px"></div>
@@ -1495,7 +1495,8 @@ function saveNewEnd(){ const g=id=>((document.getElementById(id)||{}).value||'')
   if(neEditId){ const E=ENDS.find(x=>x.id===neEditId); if(!E) return; const old=E.meta||{}; const fin=meta.endorsement_class!=='Non-Financial';
     const keep=['created_by','created_date','insurer_invoice_no','brokerage_tax_invoice','members_count','brokerage_vat_type'];
     keep.forEach(k=>{ if(old[k]!=null) meta[k]=old[k]; });
-    if(!fin) ['currency','premium_taxable','vat','payable_amount','brokerage_type','brokerage_rate','brokerage_amount','brokerage_remarks'].forEach(k=>{ if(old[k]!==undefined) meta[k]=old[k]; else delete meta[k]; });
+    ['brokerage_type','brokerage_rate','brokerage_amount','brokerage_remarks'].forEach(k=>{ if(old[k]!==undefined) meta[k]=old[k]; else delete meta[k]; });
+    if(!fin) ['currency','premium_taxable','vat','payable_amount'].forEach(k=>{ if(old[k]!==undefined) meta[k]=old[k]; else delete meta[k]; });
     E.meta={...old,...meta}; E.effective_date=inc; if(fin) E.premium_adjustment=pay; E.reason=meta.sub_type; E.description=meta.summary||meta.sub_type;
     neEditId=null; closeOv(); shell(); return; }
   const data={policy_id:pid,type_id:TYPES[0].id,effective_date:inc,premium_adjustment:pay,reason:meta.sub_type,description:meta.summary||meta.sub_type,meta};
