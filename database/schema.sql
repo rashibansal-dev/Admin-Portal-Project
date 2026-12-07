@@ -592,3 +592,25 @@ SELECT id, 'Commercial License Abu Dhabi 2024.pdf',  'Trade License',   2150, '2
 -- A sample policy complaint (Policy workspace -> Complaints tab)
 INSERT INTO policy_complaints (policy_id, ref, subject, status, raised_at)
 SELECT id, 'CMP-26-0001', 'Delay in endorsement issuance', 'Open', '2026-07-10' FROM policies WHERE policy_number = 'PO-26-00006';
+
+-- =====================================================================
+-- Complete UI (frontend/index.html) persistence
+-- Each in-memory collection of the single-file app (POLICIES, ENTITIES,
+-- ENDS, CLAIMS, POLDOCS, ...) is stored as one JSONB array, so every
+-- field the UI uses is kept exactly. The Node API also creates this
+-- table on startup if it is missing.
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS ui_collections (
+  name        TEXT PRIMARY KEY,
+  data        JSONB NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_by  TEXT
+);
+
+-- One row per record, for querying from psql, e.g.
+--   SELECT record->>'policy_number', record->>'status' FROM ui_records WHERE collection = 'POLICIES';
+CREATE OR REPLACE VIEW ui_records AS
+SELECT c.name AS collection, r.ordinality AS position, r.value AS record
+FROM ui_collections c
+CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(c.data) = 'array' THEN c.data ELSE '[]'::jsonb END)
+  WITH ORDINALITY AS r(value, ordinality);

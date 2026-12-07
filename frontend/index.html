@@ -196,7 +196,7 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 </style>
 </head>
 <body>
-<div class="banner">Interactive preview — sample data runs entirely in your browser (no backend). Changes reset on reload.</div>
+<div class="banner">Connected to PostgreSQL — all data is loaded from and saved to the database.</div>
 <div id="root"></div>
 
 <script>
@@ -2594,7 +2594,8 @@ function drawPol(list){
     :'<tr><td colspan="7" class="muted" style="padding:18px">No policies found.</td></tr>';
 }
 
-render();
+// first render happens in js/db-sync.js after the database state is loaded
 </script>
+<script src="js/db-sync.js"></script>
 </body>
 </html>

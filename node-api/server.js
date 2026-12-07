@@ -8,7 +8,7 @@ const { verifyPassword, createToken, decodeToken } = require('./security');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '20mb' }));
 
 // ------------------------------------------------------------------- //
 // Auth middleware
@@ -587,7 +587,57 @@ app.delete('/api/endorsements/:id/documents/:docId', currentUser, wrap(async (re
   res.json({ deleted: Number(req.params.docId) });
 }));
 
+// ------------------------------------------------------------------- //
+// Complete UI (frontend/index.html) state: one JSONB array per collection
+// ------------------------------------------------------------------- //
+const UI_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+
+async function ensureUiTables() {
+  await db.query(`CREATE TABLE IF NOT EXISTS ui_collections (
+    name TEXT PRIMARY KEY, data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_by TEXT)`);
+}
+
+app.get('/api/ui-state', currentUser, wrap(async (_req, res) => {
+  const { rows } = await db.query('SELECT name, data FROM ui_collections');
+  const collections = {};
+  rows.forEach((r) => { collections[r.name] = r.data; });
+  res.json({ initialized: rows.length > 0, collections });
+}));
+
+app.put('/api/ui-state', currentUser, wrap(async (req, res) => {
+  const cols = req.body && req.body.collections;
+  if (!cols || typeof cols !== 'object' || Array.isArray(cols)) {
+    return res.status(400).json({ detail: 'Body must be {"collections": {name: data}}' });
+  }
+  const names = Object.keys(cols);
+  const bad = names.find((n) => !UI_NAME_RE.test(n));
+  if (bad) return res.status(400).json({ detail: `Invalid collection name: ${bad}` });
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const n of names) {
+      await client.query(
+        `INSERT INTO ui_collections (name, data, updated_at, updated_by)
+         VALUES ($1, $2::jsonb, now(), $3)
+         ON CONFLICT (name) DO UPDATE
+           SET data = EXCLUDED.data, updated_at = now(), updated_by = EXCLUDED.updated_by`,
+        [n, JSON.stringify(cols[n]), req.user.username]
+      );
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+  res.json({ saved: names });
+}));
+
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 const PORT = process.env.PORT || 8001;
-app.listen(PORT, () => console.log(`Node API listening on http://localhost:${PORT}`));
+ensureUiTables()
+  .catch((err) => console.error('Could not create ui_collections table:', err.message))
+  .finally(() => app.listen(PORT, () => console.log(`Node API listening on http://localhost:${PORT}`)));
