@@ -273,11 +273,11 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-body.ne-body{padding:18px 22px 10px;min-height:0}
 .ent-card .ent-body.ne-body label{font-size:12px;margin-bottom:6px}
 .ent-card .ent-body.ne-body .field{margin-bottom:12px}
-.ne-pol{display:flex;align-items:center;height:32px;border:1px solid #d9dfe7;border-radius:6px;background:#fff}
+.ne-pol{display:flex;align-items:center;height:32px;box-sizing:border-box;border:1px solid #d9dfe7;border-radius:6px;background:#fff;overflow:hidden}
 .ne-pol:focus-within{border-color:var(--brand)}
 .ne-pol-ic{display:grid;place-items:center;padding:0 4px 0 10px;color:#6b7a90}
 .ne-pol-ic .ic{width:14px;height:14px}
-.ent-card .ent-body.pol-form .ne-pol input:not([type=checkbox]){border:0;height:30px;padding:0 6px;flex:1;box-shadow:none}
+.ent-card .ent-body.pol-form .ne-pol input:not([type=checkbox]){border:0 !important;height:100% !important;min-height:0;padding:0 6px;flex:1;min-width:0;box-shadow:none !important;background:transparent !important;border-radius:0}
 .ne-sel{font-size:11.5px;font-weight:700;color:var(--heading);padding:0 10px;cursor:pointer;white-space:nowrap}
 .ne-list{position:absolute;left:0;right:0;top:100%;margin-top:3px;z-index:5;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 24px rgba(16,30,55,.16);max-height:230px;overflow:auto}
 .ne-list a{display:block;padding:8px 12px;font-size:12.5px;cursor:pointer;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border-soft)}
