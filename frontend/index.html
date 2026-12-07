@@ -213,6 +213,13 @@ label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px;
 .btn:active { transform: translateY(1px); }
 .btn.secondary { background: #fff; color: var(--brand-700); border-color: var(--border); }
 .btn.secondary:hover { background: var(--brand-light); border-color: #cdddee; }
+/* dashboard filters */
+.dash-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; align-self: center; flex-shrink: 0; }
+.dash-filters .dash-user { width: 235px; height: 40px; padding: 0 12px; }
+.dash-filters .dash-mine { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; font-size: 14px; font-weight: 400; color: var(--text); cursor: pointer; user-select: none; }
+.dash-filters .dash-mine input { width: 16px; height: 16px; margin: 0; padding: 0; cursor: pointer; accent-color: var(--brand); }
+.dash-filters .btn { height: 40px; }
+
 .btn.ok { background: var(--ok); border-color: var(--ok); } .btn.ok:hover { background: #178467; border-color: #178467; }
 .btn.danger { background: var(--danger); border-color: var(--danger); } .btn.danger:hover { background: #ab3442; border-color: #ab3442; }
 .btn.sm { padding: 6px 12px; font-size: 12.5px; }
@@ -605,16 +612,39 @@ function dashPolMenu(id,ev){ ev.stopPropagation(); closeEntMenu();
   m.innerHTML=`<a style="${mi}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="closeEntMenu();openPolicy(${id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> &nbsp;View Policy Details</a>`;
   document.body.appendChild(m);
 }
+// ----- dashboard user filter ("All Users" / "Only Mine") ---------------
+let dashFilter={user:'',mine:false};
+function endPeople(e){ const m=e.meta||{}; return [m.created_by,m.handler]; }
+function claimPeople(c){ return [c.claim_handler,c.created_by]; }
+function polPeople(p){ const ent=ENTITIES.find(x=>x.id===p.entity_id); const team=(ent&&ent.servicing_team)||[];
+  return [p.created_by,...team.map(t=>t.handler)]; }   // people handling the policy's entity
+function dashUsers(){ const set=new Set([SESSION.full_name]);
+  ENDS.forEach(e=>endPeople(e).forEach(n=>n&&set.add(n))); CLAIMS.forEach(c=>claimPeople(c).forEach(n=>n&&set.add(n)));
+  POLICIES.forEach(p=>polPeople(p).forEach(n=>n&&set.add(n)));
+  return [...set].filter(Boolean).sort((a,b)=>a.localeCompare(b)); }
+function dashWho(){ return dashFilter.mine?SESSION.full_name:dashFilter.user; }
+function dashMatch(people){ const w=dashWho(); if(!w) return true; const lw=w.toLowerCase(); return people.some(n=>n&&String(n).toLowerCase()===lw); }
+function setDashUser(v){ dashFilter.user=v; if(v) dashFilter.mine=false; viewDashboard(); }
+function setDashMine(on){ dashFilter.mine=on; if(on) dashFilter.user=''; viewDashboard(); }
+function resetDashFilter(){ dashFilter={user:'',mine:false}; viewDashboard(); }
+
 function viewDashboard(){
   $('#pt').textContent='Dashboard';
-  const unprocE=ENDS.filter(e=>!['placed','cancelled','approved','rejected'].includes(e.status)).sort((a,b)=>b.id-a.id);
-  const unprocC=CLAIMS.filter(c=>!['settled','approved','rejected'].includes(c.status)).sort((a,b)=>b.id-a.id);
-  const recentP=[...POLICIES].sort((a,b)=>b.id-a.id).slice(0,10);
+  const unprocE=ENDS.filter(e=>!['placed','cancelled','approved','rejected'].includes(e.status)&&dashMatch(endPeople(e))).sort((a,b)=>b.id-a.id);
+  const unprocC=CLAIMS.filter(c=>!['settled','approved','rejected'].includes(c.status)&&dashMatch(claimPeople(c))).sort((a,b)=>b.id-a.id);
+  const userPols=POLICIES.filter(p=>dashMatch(polPeople(p)));
+  const recentP=[...userPols].sort((a,b)=>b.id-a.id).slice(0,10);
+  const filtered=!!dashWho();
   $('#pc').innerHTML=`
     <div class="card" style="margin-bottom:22px"><div class="card-body" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
-      <div><h2 style="margin:0 0 4px;font-size:22px">Executive Broking Overview</h2>
+      <div style="flex:1 1 260px;min-width:0"><h2 style="margin:0 0 4px;font-size:22px">Executive Broking Overview</h2>
         <p class="muted" style="margin:0">Recently created insurance policies and pending endorsement and claim requests</p></div>
-      <div class="spacer"></div><a class="btn" onclick="openEntity(null)">+ New Entity</a></div></div>
+      <div class="dash-filters">
+        <select class="dash-user" onchange="setDashUser(this.value)" aria-label="Filter by user">
+          <option value="">All Users</option>${dashUsers().map(n=>`<option value="${escAttr(n)}" ${dashFilter.user===n?'selected':''}>${n}</option>`).join('')}</select>
+        <label class="dash-mine"><input type="checkbox" ${dashFilter.mine?'checked':''} onchange="setDashMine(this.checked)"> Only Mine</label>
+        ${filtered?`<button type="button" class="btn secondary" onclick="resetDashFilter()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset</button>`:''}
+        <a class="btn" onclick="openEntity(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Entity</a></div></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
       <div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> Unprocessed Endorsements<br><span class="muted" style="font-weight:400;font-size:12px">Showing ${Math.min(10,unprocE.length)} of ${unprocE.length} pending requests</span></div>
         <a class="btn sm secondary" onclick="go('end-all')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg> View All</a></div>
@@ -629,7 +659,7 @@ function viewDashboard(){
           <td>${polInsured(c.policy_id)}<br><span class="muted" style="font-size:12px">${polName(c.policy_id)}</span></td><td>${fmt(c.reported_date)}</td><td><span class="badge ${claimBadge(c.status)}">${CLAIM_SLABEL[c.status]||c.status}</span></td></tr>`).join('')
           :'<tr><td colspan="4" class="muted" style="padding:20px;text-align:center">Nothing pending. <svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg></td></tr>'}</tbody></table></div></div>
     </div>
-    <div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg> Recently Created Policies<br><span class="muted" style="font-weight:400;font-size:12px">Showing ${recentP.length} most recent policies out of ${POLICIES.length} total</span></div>
+    <div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></svg> Recently Created Policies<br><span class="muted" style="font-weight:400;font-size:12px">Showing ${recentP.length} most recent policies out of ${userPols.length} total</span></div>
       <a class="btn sm secondary" onclick="go('portfolio')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg> View All Policies</a></div>
       <div class="card-body" style="padding:0"><table><thead><tr><th>Policy ID</th><th>Policy Ref</th><th>Entity</th><th>Line of Business</th><th>Inception / Expiry</th><th>Status</th><th style="width:44px"></th></tr></thead>
       <tbody>${recentP.map(p=>`<tr>
@@ -639,7 +669,7 @@ function viewDashboard(){
         <td>${p.product||LOB_LABEL[p.line_of_business]||p.line_of_business}</td>
         <td class="muted" style="white-space:nowrap">${p.inception_date?dmy(p.inception_date)+' – '+dmy(p.expiry_date):'—'}</td>
         <td>${statusBadge(p.status)}</td>
-        <td class="right"><a title="Actions" onclick="dashPolMenu(${p.id},event)" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 6px">⋮</a></td></tr>`).join('')}</tbody></table></div></div>`;
+        <td class="right"><a title="Actions" onclick="dashPolMenu(${p.id},event)" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 6px">⋮</a></td></tr>`).join('')||'<tr><td colspan="7" class="muted" style="padding:20px;text-align:center">No policies for the selected user.</td></tr>'}</tbody></table></div></div>`;
 }
 
 function rowEnd(e){ return `<tr>
@@ -1084,6 +1114,9 @@ function saveEnd(){
     brokerage_type:g('fbt'),brokerage_rate:+(g('fbr')||0),brokerage_amount:+(g('fba')||0),brokerage_vat_type:g('fbvt'),brokerage_remarks:g('fbrem'),
     insurer_invoice_no:g('finv'),brokerage_tax_invoice:g('fbti'),summary:g('fsum'),
     members_count:(formId&&ENDS.find(x=>x.id===formId)&&ENDS.find(x=>x.id===formId).meta&&ENDS.find(x=>x.id===formId).meta.members_count!=null)?ENDS.find(x=>x.id===formId).meta.members_count:0};
+  const prevEnd=formId?ENDS.find(x=>x.id===formId):null;
+  meta.created_by=(prevEnd&&prevEnd.meta&&prevEnd.meta.created_by)||(SESSION&&SESSION.full_name)||'';
+  if(prevEnd&&prevEnd.meta&&prevEnd.meta.created_date) meta.created_date=prevEnd.meta.created_date;
   const data={policy_id:+g('fpid'),type_id:TYPES[0].id,effective_date:inc,premium_adjustment:meta.payable_amount,reason:meta.sub_type,description:g('fsum')||meta.sub_type,meta};
   if(formId){ Object.assign(ENDS.find(x=>x.id===formId),data); endViewId=formId; openEndView(formId); }
   else{ seq++; const nid=seq; ENDS.push({id:nid,endorsement_number:nextEndNo(data.policy_id),status:'open',...data}); openEndView(nid); }
@@ -2461,7 +2494,7 @@ function createFromEmail(po,subject){
   seq++; const sub=$('#esub')?$('#esub').value:'Addition';
   ENDS.push({id:seq,endorsement_number:nextEndNo(matched.id),policy_id:matched.id,type_id:TYPES[0].id,
     effective_date:new Date().toISOString().slice(0,10),description:subject,status:'request',
-    meta:{endorsement_class:'Non-Financial',sub_type:sub,summary:subject}});
+    meta:{endorsement_class:'Non-Financial',sub_type:sub,summary:subject,created_by:(SESSION&&SESSION.full_name)||''}});
   window._emailSel=null; listLob=matched.line_of_business; go('end-'+listLob);
 }
 function applyClaim(){ claimFilter.q=$('#cq').value.trim(); claimFilter.status=$('#cst').value; claimFilter.handler=$('#chd')?$('#chd').value:''; viewClaims(); }
