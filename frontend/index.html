@@ -269,6 +269,15 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .lnk-btn:hover{text-decoration:underline}
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3d4a5c;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 .pol-ov .card > .card-head{border-bottom:0}
+.ent-card .rk-body{padding:18px 22px 22px}
+.rk-count{display:inline-block;vertical-align:middle;margin-left:6px;background:#e9eef8;color:var(--heading);font-size:10px;font-weight:700;border-radius:5px;padding:2px 7px}
+.rk-empty{border:1px solid var(--border);border-radius:8px;padding:22px;text-align:center;color:var(--muted);font-size:12.5px}
+.rk-wrap{margin-bottom:0}
+.ent-card .rk-wrap .svc-table th.right{text-align:right}
+.rk-wrap td{font-size:13px;padding:9px 12px !important}
+.rk-act{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;color:#5c6b7e;cursor:pointer}
+.rk-act:hover{background:#eef2f7;color:var(--heading)}
+.rk-act.danger:hover{color:var(--danger)}
 .ent-card .pol-form{padding:20px 22px 6px;min-height:330px}
 .pol-form .pf-grid{display:grid;gap:0 16px}
 .pol-form .pf-grid.c2{grid-template-columns:1fr 1fr}
@@ -2462,7 +2471,8 @@ function viewPolicy(){
     const premVat=risks.reduce((s,r)=>s+Number(r.vat_amount||0),0);
     const premPayable=risks.reduce((s,r)=>s+Number(r.total_payable||0),0)||Number(P.premium||0);
     const brokRate=P.brokerage_rate!=null?Number(P.brokerage_rate):0;
-    const brokAmount=P.brokerage_amount!=null?Number(P.brokerage_amount):premTaxable*brokRate/100;
+    const riskBrok=risks.filter(r=>r.brokerage_amount!=null);
+    const brokAmount=riskBrok.length?riskBrok.reduce((t,r)=>t+Number(r.brokerage_amount||0),0):(P.brokerage_amount!=null?Number(P.brokerage_amount):premTaxable*brokRate/100);
     const brokVat=P.brokerage_vat!=null?Number(P.brokerage_vat):brokAmount*0.05;
     const brokTotal=brokAmount+brokVat;
     const comm=P.commission||[];
@@ -2474,7 +2484,7 @@ function viewPolicy(){
           kv('Insurer',dash(P.insurer))+kv('Policy Ref',dash(P.policy_ref))+kv('Line of Business',dash(P.product))+kv('Currency','<strong>'+dash(P.currency)+'</strong>')+
           kv('Issue Date',dmy(P.issue_date))+kv('Date of Supply',dmy(P.date_of_supply))+kv('Inception Date',dmy(P.inception_date))+kv('Expiry Date',dmy(P.expiry_date))+
           kv('Policy Type',dash(P.policy_type))+kv('Ex-Gratia Fund',yn(P.ex_gratia_fund))+kv('Branch',dash(P.branch))+kv('Is Reverse Flow',yn(P.is_reverse_flow)))}</div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Policy Financials <span class="muted" style="font-weight:400;font-size:11px">(${risks.length} Risks · ${dash(P.currency)})</span><div class="spacer"></div><a class="lnk-btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Policy Financials <span class="muted" style="font-weight:400;font-size:11px">(${risks.length} Risks · ${dash(P.currency)})</span><div class="spacer"></div><a class="lnk-btn" onclick="editRisksModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
           ${sub('PREMIUM SUMMARY')}
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${kv('Taxable Premium',risks.length?money(premTaxable,P.currency):'')+kv('Non-Taxable',risks.length?money(premNonTax,P.currency):'')+kv('Total Payable',risks.length?'<strong>'+money(premPayable,P.currency)+'</strong>':'')}</div>
           <div style="border-top:1px solid var(--border-soft);margin:20px 0 16px"></div>${sub('BROKERAGE SUMMARY')}
@@ -2503,12 +2513,12 @@ function viewPolicy(){
     const subH=(t)=>`<p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--brand)">${t}</p>`;
     const g2=(c)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${c}</div>`;
     const g5=(c)=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px">${c}</div>`;
-    if(!risks.length) body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"></div><div class="pol-empty-t">No Covered Risks Recorded</div><div class="pol-empty-s">No coverage risks have been added to this policy yet. Click Edit Risks above to add coverage lines, sum insured, deductibles, premium, brokerage terms, and linked entities.</div></div></div></div>`;
+    if(!risks.length) body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="editRisksModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"></div><div class="pol-empty-t">No Covered Risks Recorded</div><div class="pol-empty-s">No coverage risks have been added to this policy yet. Click Edit Risks above to add coverage lines, sum insured, deductibles, premium, brokerage terms, and linked entities.</div></div></div></div>`;
     else { const r=risks[planIdx]||risks[0];
       const brate=r.brokerage_rate!=null?r.brokerage_rate:10;
       const bamt=r.brokerage_amount!=null?r.brokerage_amount:Number(r.taxable||0)*brate/100;
       const bvat=r.brokerage_vat_amount!=null?r.brokerage_vat_amount:bamt*0.05;
-      body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
+      body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="editRisksModal(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
         <div style="display:flex;gap:8px;margin-bottom:18px">${risks.map((x,i)=>`<div onclick="planIdx=${i};shell()" style="padding:7px 14px;border-radius:7px;border:1px solid ${i===planIdx?'var(--brand)':'var(--border)'};background:${i===planIdx?'var(--brand-light)':'#fff'};color:${i===planIdx?'var(--brand)':'inherit'};cursor:pointer;font-weight:600;font-size:13px">${x.plan_name}</div>`).join('')}</div>
         ${g2(kv('Category',dash(r.category))+kv('Number of Lives',dash(r.number_of_lives))+kv('Subline of Business',dash(r.subline_of_business))+kv('Sum Insured/Limit',r.sum_insured!=null&&r.sum_insured!==''?money(r.sum_insured,P.currency):'')+kv('Deductible',dash(r.deductible))+kv('Coinsurance',dash(r.coinsurance)))}
         <div style="margin-top:16px">${kv('Network',dash(r.network))}</div>
@@ -2617,6 +2627,67 @@ function saveInvoice(pid){ const g=id=>document.getElementById(id).value.trim();
   POLINVOICES.push({id:++polInvSeq,policy_id:pid,type:g('ai-type'),invoice_no:no,invoice_date:g('ai-date'),currency:g('ai-cur')||'AED',amount:a,vat_rate:r,vat_amount:v,total:a+v,review_status:g('ai-rev'),created_at:new Date().toISOString().slice(0,10)});
   document.getElementById('place-ov').remove(); shell(); }
 function removeInvoice(id){ if(!confirm('Remove this invoice?')) return; POLINVOICES=POLINVOICES.filter(i=>i.id!==id); shell(); }
+let rkPid=null, rkList=[];
+function editRisksModal(pid){ rkPid=pid; const P=POLICIES.find(p=>p.id===pid)||{};
+  rkList=PRISKS.filter(r=>r.policy_id===pid).map(r=>({...r}));
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">Edit Coverage Risks — ${P.policy_number||''} <span class="rk-count" id="rk-count"></span></div><div class="ent-sub">Add, update, or remove coverage risks, limits, deductibles, coinsurance, linked entities, premiums, and brokerage</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="card-body rk-body">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><a class="lnk-btn" onclick="riskFormModal(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Coverage Risk</a></div>
+      <div id="rk-list"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveRisks()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save Risks</button>
+    </div>`;
+  const ov=_ov(html,806); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  renderRiskList(); }
+function renderRiskList(){ const el=document.getElementById('rk-list'); if(!el) return; const P=POLICIES.find(p=>p.id===rkPid)||{}; const cur=P.currency||'AED';
+  const c=document.getElementById('rk-count'); if(c) c.textContent=rkList.length+(rkList.length===1?' Risk':' Risks');
+  if(!rkList.length){ el.innerHTML='<div class="rk-empty">No coverage risks defined yet. Click "Add Coverage Risk" to add one.</div>'; return; }
+  el.innerHTML=`<div class="svc-wrap rk-wrap"><table class="svc-table"><thead><tr><th>Plan / Risk</th><th>Category</th><th class="right">Lives</th><th class="right">Sum Insured</th><th class="right">Total Payable</th><th></th></tr></thead><tbody>
+    ${rkList.map((r,i)=>`<tr><td><strong>${dash(r.plan_name)}</strong>${r.subline_of_business?`<div class="muted" style="font-size:11px">${r.subline_of_business}</div>`:''}</td><td>${dash(r.category)}</td><td class="right">${r.number_of_lives||0}</td><td class="right">${money(r.sum_insured||0,cur)}</td><td class="right"><strong>${money(r.total_payable||0,cur)}</strong></td>
+      <td class="right" style="white-space:nowrap"><a class="rk-act" title="Edit" onclick="riskFormModal(${i})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></a><a class="rk-act danger" title="Remove" onclick="if(confirm('Remove this coverage risk?')){rkList.splice(${i},1);renderRiskList();}"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></a></td></tr>`).join('')}
+    </tbody></table></div>`; }
+function saveRisks(){ const pid=rkPid; let id=Math.max(0,...PRISKS.map(r=>r.id||0));
+  PRISKS=PRISKS.filter(r=>r.policy_id!==pid).concat(rkList.map(r=>({...r,id:r.id||++id,policy_id:pid})));
+  closeOv(); if(nav==='policy-view') shell(); }
+// Add / edit one coverage risk (second pop-up on top of the list)
+function riskFormModal(idx){ const r=idx==null?{vat_type:'5%'}:rkList[idx]; const P=POLICIES.find(p=>p.id===rkPid)||{}; const cur=P.currency||'AED';
+  const f=(id,label,v,type)=>`<div class="field"><label>${label}</label><input id="${id}" ${type?`type="${type}" min="0" step="any"`:''} value="${escAttr(v==null?'':String(v))}" ${type?'oninput="rkCalc()"':''}></div>`;
+  const ov=document.createElement('div'); ov.id='risk-ov';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.35);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:grid;place-items:center;z-index:80;padding:24px';
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); });
+  ov.innerHTML=`<div class="card ent-card ent-modal-card" style="width:760px;max-width:95vw;overflow:hidden">
+    <div class="ent-head"><div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">${idx==null?'Add Coverage Risk':'Edit Coverage Risk'}</div><div class="ent-sub">Coverage, premium and brokerage details for ${P.policy_number||''}</div></div>
+      <a class="ent-close" onclick="document.getElementById('risk-ov').remove()" title="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
+    <div class="card-body ent-body pol-form" style="min-height:0">
+      <div class="pf-grid c3">${f('rk-plan','Plan / Risk Name *',r.plan_name)}${f('rk-cat','Category',r.category)}${f('rk-sub','Sub-line of Business',r.subline_of_business)}</div>
+      <div class="pf-grid c3">${f('rk-lives','Number of Lives',r.number_of_lives,'number')}${f('rk-si','Sum Insured ('+cur+')',r.sum_insured,'number')}${f('rk-ded','Deductible',r.deductible)}</div>
+      <div class="pf-grid c3">${f('rk-coin','Coinsurance',r.coinsurance)}${f('rk-net','Network',r.network)}${f('rk-brate','Brokerage Rate (%)',r.brokerage_rate!=null?r.brokerage_rate:10,'number')}</div>
+      <div class="pf-grid c4">${f('rk-tax','Taxable Premium',r.taxable,'number')}${f('rk-ntax','Non-Taxable',r.non_taxable,'number')}
+        <div class="field"><label>VAT</label><select id="rk-vat" onchange="rkCalc()">${['5%','0%','Exempt'].map(o=>`<option ${o===(r.vat_type||'5%')?'selected':''}>${o}</option>`).join('')}</select></div>
+        <div class="field"><label>Total Payable</label><input id="rk-tot" disabled value="${r.total_payable||0}"></div></div>
+      <div class="field"><label>Premium Remarks</label><input id="rk-rem" value="${escAttr(r.premium_remarks||'')}"></div>
+      <div id="rk-err" class="hidden" style="color:var(--danger);font-size:13px;margin-bottom:8px">Plan / Risk Name is required.</div>
+    </div>
+    <div class="toolbar ent-foot"><a class="btn secondary" onclick="document.getElementById('risk-ov').remove()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveRiskForm(${idx==null?'null':idx})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> ${idx==null?'Add Risk':'Update Risk'}</button></div></div>`;
+  document.body.appendChild(ov); rkCalc(); }
+function rkCalc(){ const n=id=>Number((document.getElementById(id)||{}).value||0); const vt=(document.getElementById('rk-vat')||{}).value;
+  const vat=vt==='5%'?n('rk-tax')*0.05:0; const t=document.getElementById('rk-tot'); if(t) t.value=(n('rk-tax')+n('rk-ntax')+vat).toFixed(2); }
+function saveRiskForm(idx){ const g=id=>(document.getElementById(id)||{}).value||''; const n=id=>Number(g(id)||0);
+  if(!g('rk-plan').trim()){ document.getElementById('rk-err').classList.remove('hidden'); return; }
+  const vat=g('rk-vat')==='5%'?n('rk-tax')*0.05:0, brate=n('rk-brate');
+  const r={...(idx==null?{}:rkList[idx]),plan_name:g('rk-plan').trim(),category:g('rk-cat'),subline_of_business:g('rk-sub'),number_of_lives:n('rk-lives'),sum_insured:n('rk-si'),deductible:g('rk-ded'),coinsurance:g('rk-coin'),network:g('rk-net'),
+    taxable:n('rk-tax'),non_taxable:n('rk-ntax'),vat_type:g('rk-vat'),vat_amount:Math.round(vat*100)/100,total_payable:Math.round((n('rk-tax')+n('rk-ntax')+vat)*100)/100,brokerage_rate:brate,brokerage_amount:Math.round(n('rk-tax')*brate)/100,premium_remarks:g('rk-rem')};
+  if(idx==null) rkList.push(r); else rkList[idx]=r;
+  document.getElementById('risk-ov').remove(); renderRiskList(); }
 let memPolicy=null;
 const GATED='<span class="badge draft" style="font-size:9px;margin-left:4px">GATED</span>';
 const COND='<span class="badge pending" style="font-size:9px;margin-left:4px">COND.</span>';
