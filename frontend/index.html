@@ -213,6 +213,10 @@ label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px;
 .btn:active { transform: translateY(1px); }
 .btn.secondary { background: #fff; color: var(--brand-700); border-color: var(--border); }
 .btn.secondary:hover { background: var(--brand-light); border-color: #cdddee; }
+/* clear-filters button: square, navy outline, at the end of a filter row */
+.btn.clear-filters { width: 40px; height: 40px; padding: 0; justify-content: center; flex-shrink: 0; border-color: var(--brand-700); color: var(--brand); }
+.btn.clear-filters:hover { border-color: var(--brand); background: var(--brand-light); }
+.btn.clear-filters .ic { width: 16px; height: 16px; }
 /* dashboard filters */
 .dash-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; align-self: center; flex-shrink: 0; }
 .dash-filters .dash-user { width: 235px; height: 40px; padding: 0 12px; }
@@ -750,7 +754,7 @@ function viewList(){
       <select id="ln"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${l}" ${listFilter.line===l?'selected':''}>${l}</option>`).join('')}</select>
       <select id="ty">${topt('','All Types')}${subtypes.map(t=>topt(t,t)).join('')}</select>
       <select id="st">${opt('','All Statuses')}${ENDSTATUS_OPTIONS.map(([v,l])=>opt(v,l)).join('')}</select>
-      <button class="btn secondary" title="Clear filters" onclick="clearEndFilter()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearEndFilter()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="card"><div class="card-body" style="padding:0"><table><thead><tr>
       <th>Endorsement #</th><th>Linked Policy #</th><th>Insured Entity</th><th>Line of Business</th><th>Effective Date</th><th>Type</th><th>Status</th><th></th>
@@ -834,7 +838,7 @@ function viewEndView(){
         <input placeholder="Search by name, member / employee ID, visa file, EID, passport or category…" style="flex:1;min-width:240px">
         <select><option>All Relations</option><option>Employee</option><option>Spouse</option><option>Child</option></select>
         <select><option>All Completeness</option><option>Complete</option><option>Incomplete</option></select>
-        <button class="btn secondary" title="Reset search and filter" onclick="resetToolbar(this)" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+        <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="resetToolbar(this)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Member ID</th><th>Full Name</th><th>Employee ID</th><th>Relation</th><th>Date of Birth</th><th>Visa File No.</th><th>Category</th><th>Removal Date</th><th>Status</th><th>Documents</th><th></th></tr></thead>
       <tbody>${removal.length?removal.map((x,i)=>`<tr><td><span style="color:var(--danger);display:inline-flex;align-items:center;gap:5px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>${x.member_id}</span></td><td><strong>${x.full_name}</strong></td><td>${x.employee_id||'-'}</td><td>${x.relation||'-'}</td><td>${x.dob?dmy(x.dob):'-'}</td><td>${x.visa_file||'-'}</td><td>${x.category||'-'}</td><td><input type="date" value="${x.removal_date||''}" style="padding:5px"></td><td><span class="badge rejected"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg> ${x.status||'Removed'}</span></td><td>-</td><td class="right"><a onclick="memRowMenu(${E.id},${i},event)" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 6px">⋮</a></td></tr>`).join('')
         :'<tr><td colspan="11" class="muted" style="padding:28px;text-align:center">No members selected for removal yet. Click "Select Members for Removal".</td></tr>'}</tbody></table></div>
@@ -1287,7 +1291,7 @@ function viewEntities(){
         <select id="et">${opt(entFilter.type,'','All Entities')}${opt(entFilter.type,'group','Only Groups')}${opt(entFilter.type,'entity','Only Entities')}${opt(entFilter.type,'subentity','Only Sub Entities')}${opt(entFilter.type,'individual','Only Individual')}</select>
         <select id="ep">${opt(entFilter.producer,'','All Producers')}${producers.map(p=>opt(entFilter.producer,p,p)).join('')}</select>
         <select id="es">${opt(entFilter.stage,'','All Stages')}${stages.map(s=>opt(entFilter.stage,s,s)).join('')}</select>
-        <button class="btn secondary" title="Clear filters" onclick="clearEnt()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearEnt()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr>
       <th onclick="sortEnt('code')" style="cursor:pointer;white-space:nowrap">Entity ID ${entArrow('code')}</th><th onclick="sortEnt('name')" style="cursor:pointer;white-space:nowrap">Entity Name ${entArrow('name')}</th><th>Producer Team</th><th>Parent Entity</th><th onclick="sortEnt('stage')" style="cursor:pointer;white-space:nowrap">Stage ${entArrow('stage')}</th><th>Account Code</th><th style="width:44px"></th>
@@ -1421,10 +1425,12 @@ function deleteEntity(id){
   ENTITIES=ENTITIES.filter(x=>x.id!==id);
   go('entities');
 }
-let entViewId=null, entViewTab='overview', entTabF={q:'',line:'',status:''};
+let entViewId=null, entViewTab='overview', entTabF={q:'',line:'',status:'',type:''};
+function clearEntTabFilters(){ entTabF={q:'',line:'',status:'',type:''}; viewEntityDetail(); }
+function _entTabSearch(id,v){ entTabF.q=v; viewEntityDetail(); const i=document.getElementById(id); if(i){ i.focus(); const x=i.value; i.value=''; i.value=x; } }
 let ENTITYDOCS=[], ENTITYFOLDERS=[], entDocSeq=0, entFolderSeq=0;
-function viewEntity(id){ closeEntMenu(); closeEntityModal(); entViewId=id; entViewTab='overview'; entTabF={q:'',line:'',status:''}; nav='entity-view'; shell(); }
-function setEntViewTab(t){ entViewTab=t; entTabF={q:'',line:'',status:''}; shell(); }
+function viewEntity(id){ closeEntMenu(); closeEntityModal(); entViewId=id; entViewTab='overview'; entTabF={q:'',line:'',status:'',type:''}; nav='entity-view'; shell(); }
+function setEntViewTab(t){ entViewTab=t; entTabF={q:'',line:'',status:'',type:''}; shell(); }
 const ENT_SVC_ROLES=['Producer','Placement','Compliance','Customer Rel.','Onboarding','Housekeeping','Billing','Endorsements','Claims'];
 function viewEntityDetail(){
   const e=ENTITIES.find(x=>x.id===entViewId); if(!e){ go('entities'); return; }
@@ -1487,31 +1493,43 @@ function viewEntityDetail(){
         <input id="epq" placeholder="Search by policy #, policy ref, line, underwriter" style="flex:1;min-width:240px" value="${entTabF.q}" oninput="entTabF.q=this.value;_entPolRender()">
         <select id="epl" onchange="entTabF.line=this.value;shell()">${o('','All Lines',entTabF.line)}${PORTFOLIO_LINES.map(l=>o(l,l,entTabF.line)).join('')}</select>
         <select id="eps" onchange="entTabF.status=this.value;shell()">${o('','All Policies',entTabF.status)}${[['pending','Pending'],['placed','Placed'],['expiring','Expiring'],['expired','Expired'],['terminated','Terminated']].map(([v,l])=>o(v,l,entTabF.status)).join('')}</select>
-        ${(entTabF.q||entTabF.line||entTabF.status)?`<button class="btn secondary" title="Clear" onclick="entTabF={q:'',line:'',status:''};shell()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`:''}</div></div>
+        <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearEntTabFilters()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Policy #</th><th>Policy Ref</th><th>Line of Business</th><th>Insurer</th><th>Period</th><th>Status</th></tr></thead>
       <tbody>${fp.length?fp.map(p=>`<tr><td><a onclick="openPolicy(${p.id})"><strong>${p.policy_number}</strong></a></td><td>${dash(p.policy_ref)}</td><td>${p.product||LOB_LABEL[p.line_of_business]}</td><td>${p.insurer||'—'}</td><td class="muted" style="white-space:nowrap">${p.inception_date?dmy(p.inception_date)+' <svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg> '+dmy(p.expiry_date):'—'}</td><td>${statusBadge(p.status)}</td></tr>`).join('')
         :'<tr><td colspan="6" class="muted" style="padding:40px;text-align:center">No policies match your search or filter criteria.</td></tr>'}</tbody></table></div></div>`;
   } else if(entViewTab==='endorsements'){
+    const eq=entTabF.q.toLowerCase(), etype=x=>(x.meta&&x.meta.sub_type)||typeName(x.type_id);
+    const fe=ends.filter(x=>{ const prod=(POLICIES.find(p=>p.id===x.policy_id)||{}).product||'';
+      const okQ=!eq||[x.endorsement_number,polName(x.policy_id),etype(x),prod,LOB_LABEL[_lobOf(x.policy_id)]].join(' ').toLowerCase().includes(eq);
+      const okS=!entTabF.status||x.status===entTabF.status||(entTabF.status==='pending'&&x.status==='pending_client');
+      const okT=!entTabF.type||etype(x)===entTabF.type;
+      return okQ&&okS&&okT; });
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> Policy Endorsements &amp; Changes<br><span class="muted" style="font-weight:400;font-size:12px">Asset additions, sum insured limit adjustments, and wording modifications</span></div><div class="spacer"></div><a class="btn" onclick="lobScope=null;openForm(null)">+ New Endorsement</a></div>
       <div class="card-body"><div class="toolbar" style="margin:0">
-        <input placeholder="Search by endorsement #, policy #, type, or line of business" style="flex:1;min-width:240px">
-        <select><option>All Statuses</option>${ENDSTATUS_OPTIONS.map(([,l])=>`<option>${l}</option>`).join('')}</select>
-        <select><option>All Types</option>${ENDTYPE_OPTIONS.map(t=>`<option>${t}</option>`).join('')}</select>
-        <button class="btn secondary" title="Reset search and filter" onclick="resetToolbar(this)" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+        <input id="eeq" placeholder="Search by endorsement #, policy #, type, or line of business" style="flex:1;min-width:240px" value="${escAttr(entTabF.q)}" oninput="_entTabSearch('eeq',this.value)">
+        <select onchange="entTabF.status=this.value;viewEntityDetail()"><option value="">All Statuses</option>${ENDSTATUS_OPTIONS.map(([v,l])=>`<option value="${v}" ${entTabF.status===v?'selected':''}>${l}</option>`).join('')}</select>
+        <select onchange="entTabF.type=this.value;viewEntityDetail()"><option value="">All Types</option>${ENDTYPE_OPTIONS.map(t=>`<option value="${escAttr(t)}" ${entTabF.type===t?'selected':''}>${t}</option>`).join('')}</select>
+        <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearEntTabFilters()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Endorsement #</th><th>Base Policy #</th><th>Effective Date</th><th>Type</th><th>Line of Business</th><th>Status</th></tr></thead>
-      <tbody>${ends.length?ends.map(x=>`<tr><td><a onclick="openEndView(${x.id})"><strong>${x.endorsement_number}</strong></a></td><td>${polName(x.policy_id)}</td><td>${fmt(x.effective_date)}</td><td>${(x.meta&&x.meta.sub_type)||typeName(x.type_id)}</td><td>${(POLICIES.find(p=>p.id===x.policy_id)||{}).product||'—'}</td><td>${statusBadge(x.status)}</td></tr>`).join('')
-        :'<tr><td colspan="6" class="muted" style="padding:40px;text-align:center">No endorsements recorded for this entity.</td></tr>'}</tbody></table></div>
-      <div class="card-body" style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);font-size:12px"><span class="muted">Items per page:</span><select style="width:70px"><option>10</option></select><div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${ends.length} items</span></div></div>`;
+      <tbody>${fe.length?fe.map(x=>`<tr><td><a onclick="openEndView(${x.id})"><strong>${x.endorsement_number}</strong></a></td><td>${polName(x.policy_id)}</td><td>${fmt(x.effective_date)}</td><td>${(x.meta&&x.meta.sub_type)||typeName(x.type_id)}</td><td>${(POLICIES.find(p=>p.id===x.policy_id)||{}).product||'—'}</td><td>${statusBadge(x.status)}</td></tr>`).join('')
+        :`<tr><td colspan="6" class="muted" style="padding:40px;text-align:center">${ends.length?'No endorsements match your search or filter criteria.':'No endorsements recorded for this entity.'}</td></tr>`}</tbody></table></div>
+      <div class="card-body" style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);font-size:12px"><span class="muted">Items per page:</span><select style="width:70px"><option>10</option></select><div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${fe.length} items</span></div></div>`;
   } else if(entViewTab==='claims'){
+    const cq=entTabF.q.toLowerCase(), cline=c=>c.cover_type||(POLICIES.find(p=>p.id===c.policy_id)||{}).product||'';
+    const fc=claims.filter(c=>{
+      const okQ=!cq||[c.claim_number,polName(c.policy_id),cline(c),LOB_LABEL[_lobOf(c.policy_id)],c.description,c.claim_type].join(' ').toLowerCase().includes(cq);
+      const okL=!entTabF.line||cline(c)===entTabF.line||cline(c).toLowerCase().includes(entTabF.line.toLowerCase());
+      const okS=!entTabF.status||(CLAIM_SLABEL[c.status]||c.status)===entTabF.status;
+      return okQ&&okL&&okS; });
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Claims History<br><span class="muted" style="font-weight:400;font-size:12px">Claims, loss notifications, claim reserves, and settlements</span></div><div class="spacer"></div><a class="btn" onclick="openClaim(null)">+ Register Claim</a></div>
       <div class="card-body"><div class="toolbar" style="margin:0">
-        <input placeholder="Search by claim #, policy #, line of business, or details" style="flex:1;min-width:240px">
-        <select><option>All Lines</option>${PORTFOLIO_LINES.map(l=>`<option>${l}</option>`).join('')}</select>
-        <select><option>All Statuses</option><option>In Progress</option><option>In Review</option><option>Adjuster Assigned</option><option>Approved</option><option>Settled</option><option>Rejected</option></select>
-        <button class="btn secondary" title="Reset search and filter" onclick="resetToolbar(this)" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+        <input id="ecq" placeholder="Search by claim #, policy #, line of business, or details" style="flex:1;min-width:240px" value="${escAttr(entTabF.q)}" oninput="_entTabSearch('ecq',this.value)">
+        <select onchange="entTabF.line=this.value;viewEntityDetail()"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${escAttr(l)}" ${entTabF.line===l?'selected':''}>${l}</option>`).join('')}</select>
+        <select onchange="entTabF.status=this.value;viewEntityDetail()"><option value="">All Statuses</option>${['Open','In Progress','In Review','Adjuster Assigned','Approved','Settled','Rejected'].map(l=>`<option ${entTabF.status===l?'selected':''}>${l}</option>`).join('')}</select>
+        <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearEntTabFilters()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Claim #</th><th>Linked Policy #</th><th>Incident Date</th><th>Reported Date</th><th>Line of Business</th><th>Status</th></tr></thead>
-      <tbody>${claims.length?claims.map(c=>`<tr><td><a onclick="openClaim(${c.id})"><strong>${c.claim_number}</strong></a></td><td>${polName(c.policy_id)}</td><td>${fmt(c.date_of_loss)}</td><td>${fmt(c.reported_date)}</td><td>${c.cover_type||(POLICIES.find(p=>p.id===c.policy_id)||{}).product||'—'}</td><td><span class="badge ${claimBadge(c.status)}">${CLAIM_SLABEL[c.status]||c.status}</span></td></tr>`).join('')
-        :'<tr><td colspan="6" style="padding:40px;text-align:center"><div style="font-size:26px;color:var(--success,#1a9e5f)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><div style="font-weight:600;margin-top:6px">No Claims</div><div class="muted" style="font-size:12px;margin-top:4px">No open or historical claims recorded for this entity.</div></td></tr>'}</tbody></table></div></div>`;
+      <tbody>${fc.length?fc.map(c=>`<tr><td><a onclick="openClaim(${c.id})"><strong>${c.claim_number}</strong></a></td><td>${polName(c.policy_id)}</td><td>${fmt(c.date_of_loss)}</td><td>${fmt(c.reported_date)}</td><td>${c.cover_type||(POLICIES.find(p=>p.id===c.policy_id)||{}).product||'—'}</td><td><span class="badge ${claimBadge(c.status)}">${CLAIM_SLABEL[c.status]||c.status}</span></td></tr>`).join('')
+        :claims.length?'<tr><td colspan="6" class="muted" style="padding:40px;text-align:center">No claims match your search or filter criteria.</td></tr>':'<tr><td colspan="6" style="padding:40px;text-align:center"><div style="font-size:26px;color:var(--success,#1a9e5f)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><div style="font-weight:600;margin-top:6px">No Claims</div><div class="muted" style="font-size:12px;margin-top:4px">No open or historical claims recorded for this entity.</div></td></tr>'}</tbody></table></div></div>`;
   } else if(entViewTab==='documents'){
     const edocs=ENTITYDOCS.filter(d=>d.entity_id===e.id);
     const efolders=ENTITYFOLDERS.filter(f=>f.entity_id===e.id);
@@ -2006,7 +2024,7 @@ function viewPortfolio(){
       <select id="pline">${opt(portFilter.line,'','All Lines')}${PORTFOLIO_LINES.map(l=>opt(portFilter.line,l,l)).join('')}</select>
       <select id="pins">${opt(portFilter.insurer,'','All Insurers')}${insurers.map(i=>opt(portFilter.insurer,i,i)).join('')}</select>
       <select id="pst">${opt(portFilter.status,'','All Policies')}${[['pending','Pending'],['placed','Placed'],['expiring','Expiring'],['expired','Expired'],['terminated','Terminated']].map(([v,l])=>opt(portFilter.status,v,l)).join('')}</select>
-      <button class="btn secondary" title="Clear filters" onclick="clearPort()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearPort()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="card"><div class="card-body" style="padding:0"><table><thead><tr>
       <th>Policy #</th><th>Insured Entity</th><th>Line of Business</th><th>Insurer</th>
@@ -2364,7 +2382,7 @@ function viewPolicy(){
           <select><option>All Statuses</option><option>Active</option><option>Inactive</option></select>
           <select><option>All Completeness</option><option>Complete</option><option>Incomplete</option></select>
           <select><option>All Changes (Policy &amp; Endorsements)</option><option>Policy only</option><option>Endorsements only</option></select>
-          <button class="btn secondary" title="Reset search and filter" onclick="resetToolbar(this)" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="resetToolbar(this)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead>${cols}</thead>
       <tbody>${members.length?members.map(m=>`<tr><td>${dash(m.employee_id)}</td><td>${[m.first_name,m.middle_name,m.last_name].filter(Boolean).join(' ')}</td><td>${dash(m.relation)}</td><td>${fmt(m.date_of_birth)||'—'}</td><td>${dash(m.emirates_id)}</td><td>${dash(m.category)}</td><td>${dash(m.source)}</td><td><span class="badge approved">${dash(m.status)}</span></td><td>—</td></tr>`).join('')
@@ -2384,7 +2402,7 @@ function viewPolicy(){
       kv('Invoice Frequency',dash(P.end_invoice_frequency))+kv('Invoice Case',dash(P.end_invoice_case))+kv('Refund Calculation',dash(P.end_refund_calc))+kv('Additional Clause',dash(P.end_additional_clause)))}</div></div>
       <div class="card"><div class="card-body"><div class="toolbar" style="margin:0">
         <input placeholder="Search by endorsement #, type, or description…" style="flex:1;min-width:240px">
-        <select><option>All Statuses</option></select><button class="btn secondary" title="Reset search and filter" onclick="resetToolbar(this)" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+        <select><option>All Statuses</option></select><button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="resetToolbar(this)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Endorsement #</th><th>Effective Date</th><th>Type</th><th>Description</th><th>Status</th><th class="right">Action</th></tr></thead>
       <tbody>${ends.length?ends.map(e=>`<tr><td><a onclick="openForm(${e.id})">${e.endorsement_number}</a></td><td>${fmt(e.effective_date)}</td><td>${typeName(e.type_id)}</td><td>${dash(e.description)}</td><td>${badge(e.status)}</td><td class="right"><a class="btn sm secondary" onclick="openForm(${e.id})">View</a></td></tr>`).join(''):'<tr><td colspan="6" class="muted" style="padding:28px;text-align:center">No endorsements recorded for this policy.</td></tr>'}</tbody></table></div></div>`;
   } else if(polTab==='claims'){
@@ -2550,7 +2568,7 @@ function viewClaims(){
       <select id="cln"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${l}" ${claimFilter.line===l?'selected':''}>${l}</option>`).join('')}</select>
       <select id="cst">${opt('','All Statuses')}${opt('in_review','In Review')}${opt('adjuster_assigned','Adjuster Assigned')}${opt('in_progress','In Progress')}${opt('approved','Approved')}${opt('settled','Settled')}${opt('rejected','Rejected')}</select>
       <select id="chd">${hopt('','All Claims Handlers')}${handlers.map(h=>hopt(h,h)).join('')}</select>
-      <button class="btn secondary" title="Clear filters" onclick="clearClaimFilter()" style="padding:7px 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="btn secondary clear-filters" title="Clear filters" aria-label="Clear filters" onclick="clearClaimFilter()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="card"><div class="card-body" style="padding:0"><table><thead><tr>
       <th>Claim Request #</th><th>Linked Policy #</th><th>Insured Entity</th><th>Request Type</th><th>Cover Type</th><th>Claims Handler</th><th>Status</th><th style="width:44px"></th>
