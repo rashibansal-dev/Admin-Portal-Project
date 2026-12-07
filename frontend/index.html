@@ -96,6 +96,8 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .nav-collapse { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #3b4a5e; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
 .nav-collapse svg { width: 18px; height: 18px; stroke-width: 2; }
 .nav-collapse:hover { background: #f1f5fa; color: var(--brand); }
+.nav .nav-caret { display: inline-flex; color: #8b97a8; padding: 2px; }
+.nav .nav-caret .ic { width: 16px; height: 16px; }
 .nav .nav-ic { display: inline-flex; width: 18px; justify-content: center; flex-shrink: 0; }
 .nav-empty { padding: 10px 14px; color: var(--muted); font-size: 13px; }
 .app.nav-collapsed .sidebar { width: 64px; }
@@ -504,8 +506,12 @@ function login(){
 }
 
 let nav='dashboard', formId=null, listFilter={q:'',status:'',type:'',line:''};
-let navOpen={end:true,claim:true};
-function toggleNav(k){ navOpen[k]=!navOpen[k]; shell(); }
+let navOpen={end:false,claim:false};   // Endorsements / Claim Requests groups start collapsed
+function toggleNav(k){
+  if(navCollapsed){ toggleSidebar(); navOpen[k]=true; }   // icon-only rail: expand the sidebar and open the group
+  else navOpen[k]=!navOpen[k];
+  const el=document.querySelector('.sidebar .nav'); if(el) el.innerHTML=navHtml(navActiveKey()); else shell();
+}
 
 // ----- sidebar navigation: tabs + search ------------------------------
 let navQuery='', navCollapsed=false;
@@ -531,19 +537,19 @@ function navHtml(activeKey){
   const hit=(...t)=>{ const h=t.join(' ').toLowerCase(); return toks.every(x=>h.includes(x)); };
   const a=(k,l,icon)=>`<a class="${k===activeKey?'active':''}" title="${l}" onclick="navGo('${k}')"><span class="nav-ic">${icon}</span><span class="nav-label">${l}</span></a>`;
   const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
-  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" title="${l}" onclick="navGo('${navk}')"><span class="nav-ic">${icon}</span><span class="nav-label" style="flex:1">${l}</span><span class="nav-caret" onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
+  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" title="${l}" aria-expanded="${open}" onclick="toggleNav('${key}')"><span class="nav-ic">${icon}</span><span class="nav-label" style="flex:1">${l}</span><span class="nav-caret"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="${open?'m6 9 6 6 6-6':'m9 6 6 6-6 6'}"/></svg></span></a>`;
   let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l,icon])=>a(k,l,icon)).join('');
   NAV_GROUPS.forEach(([key,l,icon,kw])=>{
     const active=activeKey.indexOf(key+'-')===0, groupHit=!q||hit(l,kw);
     const subs=NAV_LOBS.filter(([k,sl])=>groupHit||hit(sl,l,kw));
     if(q && !groupHit && !subs.length) return;
-    const open=q?true:(navOpen[key]||active);
+    const open=q?true:navOpen[key];
     html+=grp(key,key+'-all',icon,l,open,active);
     if(open) html+=subs.map(([k,sl])=>sub(key+'-'+k,sl)).join('');
   });
   return html||'<div class="nav-empty">No matching tabs</div>';
 }
-function navGo(k){ navQuery=''; go(k); }
+function navGo(k){ navQuery=''; const g=k.split('-')[0]; if((g==='end'||g==='claim')&&k.indexOf('-')>0) navOpen[g]=true; go(k); }
 function navSearch(v){ navQuery=v; const el=document.querySelector('.sidebar .nav'); if(el) el.innerHTML=navHtml(navActiveKey()); }
 function navSearchKey(ev){
   if(ev.key==='Enter'){ ev.preventDefault(); const first=document.querySelector('.sidebar .nav a'); if(first) first.click(); }
