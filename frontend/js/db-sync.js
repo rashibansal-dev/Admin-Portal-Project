@@ -100,6 +100,24 @@
     pill.style.opacity = state === 'hidden' ? '0' : '1';
   }
 
+  // Start-up alert: shown once after sign-in / page load, closes itself
+  function showConnectedAlert() {
+    const old = document.getElementById('db-alert'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'db-alert'; el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;top:18px;left:50%;transform:translate(-50%,-12px);opacity:0;z-index:99999;display:flex;align-items:center;gap:10px;' +
+      'background:#fff;border:1px solid #bfe5cf;border-left:4px solid #1a9e5f;border-radius:10px;padding:11px 14px 11px 12px;box-shadow:0 10px 30px rgba(16,30,55,.18);' +
+      'font:13px/1.4 system-ui,sans-serif;color:#1f2d3d;transition:opacity .25s,transform .25s;max-width:92vw';
+    el.innerHTML = '<span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e3f6ec;color:#1a7f4b;flex-shrink:0">' +
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+      '<span><strong style="color:#0f2a5a">Connected to PostgreSQL</strong><br><span style="color:#5c6b7e;font-size:12px">All data is loaded from and saved to the database.</span></span>' +
+      '<button type="button" aria-label="Close" style="margin-left:8px;border:0;background:transparent;color:#6b7a90;cursor:pointer;font-size:18px;line-height:1;padding:2px 4px">&times;</button>';
+    const close = () => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,-12px)'; setTimeout(() => el.remove(), 260); };
+    el.querySelector('button').onclick = close;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    setTimeout(close, 5000);
+  }
+
   // ------------------------------------------------------------------ //
   // Snapshot / load / save
   // ------------------------------------------------------------------ //
@@ -240,6 +258,7 @@
         SESSION = buildSession(r.user);
         nav = 'dashboard';
         render();
+        showConnectedAlert();
       } catch (e) {
         localStorage.removeItem(TOKEN_KEY);
         showErr(e.status === 401 ? 'Invalid credentials' : e.message);
@@ -267,6 +286,7 @@
       try {
         await loadState();
         SESSION = buildSession(user);
+        setTimeout(showConnectedAlert, 0);
       } catch (e) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
