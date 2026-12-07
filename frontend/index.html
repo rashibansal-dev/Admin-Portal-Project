@@ -87,7 +87,7 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .topbar .product .pname { font-size: 23px; font-weight: 700; color: var(--heading); letter-spacing: -.3px; line-height: 1.1; }
 .topbar .product .ptag { font-size: 10.5px; font-weight: 500; letter-spacing: .3px; color: var(--muted); text-transform: uppercase; margin-top: 1px; }
 /* sidebar search */
-.nav-search { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--border); }
+.nav-search { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 16px; border-bottom: 1px solid #dde3ea; }
 .nav-search + .nav { padding-top: 10px; }
 .nav-search .sbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--muted); cursor: text; }
 .nav-search .sbox:focus-within { border-color: var(--brand-600); box-shadow: 0 0 0 3px rgba(42,102,176,.14); }
@@ -98,9 +98,13 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .nav-collapse:hover { background: #f1f5fa; color: var(--brand); }
 .nav .nav-ic { display: inline-flex; width: 18px; justify-content: center; flex-shrink: 0; }
 .nav-empty { padding: 10px 14px; color: var(--muted); font-size: 13px; }
-.app.nav-collapsed .sidebar { width: 56px; }
-.app.nav-collapsed .sidebar .sbox, .app.nav-collapsed .sidebar .nav, .app.nav-collapsed .sidebar .foot { display: none; }
+.app.nav-collapsed .sidebar { width: 64px; }
+.app.nav-collapsed .sidebar .sbox, .app.nav-collapsed .sidebar .foot { display: none; }
 .app.nav-collapsed .nav-search { justify-content: center; padding: 12px 0; }
+.app.nav-collapsed .nav { padding: 10px 8px; }
+.app.nav-collapsed .nav .nav-label, .app.nav-collapsed .nav .nav-caret, .app.nav-collapsed .nav a.nav-sub, .app.nav-collapsed .nav-empty { display: none; }
+.app.nav-collapsed .nav a { justify-content: center; padding: 11px 0; }
+.app.nav-collapsed .nav .nav-ic .ic { width: 1.3em; height: 1.3em; }
 .app.nav-collapsed .nav-collapse svg { transform: rotate(180deg); }
 
 .topbar .logo-dot {
@@ -502,9 +506,9 @@ function navActiveKey(){
 function navHtml(activeKey){
   const toks=navQuery.trim().toLowerCase().split(/\s+/).filter(Boolean), q=toks.length>0;
   const hit=(...t)=>{ const h=t.join(' ').toLowerCase(); return toks.every(x=>h.includes(x)); };
-  const a=(k,l,icon)=>`<a class="${k===activeKey?'active':''}" onclick="navGo('${k}')"><span class="nav-ic">${icon}</span><span>${l}</span></a>`;
+  const a=(k,l,icon)=>`<a class="${k===activeKey?'active':''}" title="${l}" onclick="navGo('${k}')"><span class="nav-ic">${icon}</span><span class="nav-label">${l}</span></a>`;
   const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
-  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" onclick="navGo('${navk}')"><span class="nav-ic">${icon}</span><span style="flex:1">${l}</span><span onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
+  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" title="${l}" onclick="navGo('${navk}')"><span class="nav-ic">${icon}</span><span class="nav-label" style="flex:1">${l}</span><span class="nav-caret" onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
   let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l,icon])=>a(k,l,icon)).join('');
   NAV_GROUPS.forEach(([key,l,icon,kw])=>{
     const active=activeKey.indexOf(key+'-')===0, groupHit=!q||hit(l,kw);
@@ -522,7 +526,8 @@ function navSearchKey(ev){
   if(ev.key==='Enter'){ ev.preventDefault(); const first=document.querySelector('.sidebar .nav a'); if(first) first.click(); }
   else if(ev.key==='Escape'){ ev.target.value=''; navSearch(''); }
 }
-function toggleSidebar(){ navCollapsed=!navCollapsed; const app=document.querySelector('.app'); if(app) app.classList.toggle('nav-collapsed',navCollapsed); }
+function toggleSidebar(){ navCollapsed=!navCollapsed; const app=document.querySelector('.app'); if(app) app.classList.toggle('nav-collapsed',navCollapsed);
+  const b=document.querySelector('.nav-collapse'); if(b){ const t=navCollapsed?'Expand menu':'Collapse menu'; b.title=t; b.setAttribute('aria-label',t); } }
 
 function shell(){
   const ini = SESSION.full_name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
@@ -541,7 +546,7 @@ function shell(){
     <aside class="sidebar">
       <div class="nav-search">
         <label class="sbox"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="navq" type="text" placeholder="Search..." autocomplete="off" value="${escAttr(navQuery)}" oninput="navSearch(this.value)" onkeydown="navSearchKey(event)" aria-label="Search tabs"></label>
-        <button type="button" class="nav-collapse" onclick="toggleSidebar()" title="Collapse menu" aria-label="Collapse menu"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="nav-collapse" onclick="toggleSidebar()" title="${navCollapsed?'Expand menu':'Collapse menu'}" aria-label="${navCollapsed?'Expand menu':'Collapse menu'}"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       </div>
       <nav class="nav">${navHtml(activeKey)}</nav>
       <div class="foot">Signed in as<br><strong>${SESSION.full_name}</strong><br><span class="muted">${SESSION.role}</span></div></aside>
