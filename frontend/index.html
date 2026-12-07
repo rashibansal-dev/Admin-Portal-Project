@@ -265,6 +265,21 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-foot .btn { height: 38px; padding: 0 16px; font-size: 13.5px; }
 .acct-card { width: 100%; max-width: 482px; }
 /* entity page tabs: active tab gets a soft background */
+.lnk-btn{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;padding:4px 2px}
+.lnk-btn:hover{text-decoration:underline}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3d4a5c;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
+.pol-ov .card > .card-head{border-bottom:0}
+.pol-ov .card > .card-body{padding-top:4px}
+.pol-ent{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:#f8fafc;border-radius:8px;padding:14px 16px}
+.pol-ent-name{font-weight:600;font-size:13px;color:var(--heading,#0f2a4d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:6px 0}
+.pol-primary{display:inline-block;background:#0f2a5a;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:3px 10px}
+.pol-handler{display:inline-block;background:#e9eef8;color:#1f3a6b;font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px;margin-left:4px}
+.pol-tbl{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.pol-tbl table{margin:0}
+.pol-tbl th,.pol-tbl td{padding:10px 12px;font-size:13px;white-space:nowrap}
+.pol-svc td:first-child{font-size:11px}
+.pol-tbl thead th{background:#e8eef8;color:var(--heading,#0f2a4d);font-weight:700;text-align:left}
+.pol-tbl thead th.right{text-align:right}
 .ent-view-tabs .tab { padding: 10px 18px; font-size: 14px; border-radius: 6px 6px 0 0; color: #4b5a6e; }
 .ent-view-tabs .tab.active { background: #e9eef6; color: var(--heading); }
 /* entity page Policies / Endorsements / Claims / Documents / Complaints cards */
@@ -2368,10 +2383,11 @@ function viewPolicy(){
   const inst=PINSTALL.filter(i=>i.policy_id===P.id);
   const ends=ENDS.filter(e=>e.policy_id===P.id);
   const claims=CLAIMS.filter(c=>c.policy_id===P.id);
-  const bn=(n)=>n?`<span class="badge draft">${n}</span>`:'';
+  const bn=(n)=>n?`<span class="tab-count">${n}</span>`:'';
+  const dmy=(d)=>{if(!d)return '—';const m=String(d).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:fmt(d);};
   const pdocs=POLDOCS.filter(d=>d.policy_id===P.id);
   const comps=POLCOMPLAINTS.filter(c=>c.policy_id===P.id);
-  const tabs=[['overview','Overview'],['risks','Covered Risks '+bn(risks.length)],['members','Members'],['payment','Payment & Installments '+bn(inst.length)],['endorsements','Endorsements'],['claims','Claims'],['documents','Documents '+bn(pdocs.length)],['complaints','Complaints '+bn(comps.length)]];
+  const tabs=[['overview','Overview'],['risks','Covered Risks '+bn(risks.length)],['invoices','Invoices'],['payment','Payment & Installments '+bn(inst.length)],['endorsements','Endorsements'],['claims','Claims'],['documents','Documents '+bn(pdocs.length)],['complaints','Complaints '+bn(comps.length)]];
   const kv=(k,v)=>`<div><div style="font-size:12px;color:var(--muted);font-weight:600">${k}</div><div style="background:#f6f8fb;border:1px solid var(--border-soft);border-radius:7px;padding:9px 11px;margin-top:5px;min-height:38px">${v}</div></div>`;
   const grid=(cells)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${cells}</div>`;
   let body='';
@@ -2390,33 +2406,35 @@ function viewPolicy(){
     const comm=P.commission||[];
     const sub=(t)=>`<p style="margin:2px 0 10px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted)">${t}</p>`;
     const kv2=(k,v)=>`<div style="grid-column:span 2"><div style="font-size:12px;color:var(--muted);font-weight:600">${k}</div><div style="background:#f6f8fb;border:1px solid var(--border-soft);border-radius:7px;padding:9px 11px;margin-top:5px;min-height:38px">${v}</div></div>`;
-    body=`<div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start">
+    body=`<div class="pol-ov" style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start">
       <div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Policy Overview <div class="spacer"></div><a class="btn sm secondary" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">${grid(
-          kv('Insurer',dash(P.insurer))+kv('Policy Ref',dash(P.policy_ref))+kv2('Line of Business',dash(P.product))+
-          kv('Issue Date',fmt(P.issue_date)||'—')+kv('Date of Supply',fmt(P.date_of_supply)||'—')+kv('Inception Date',fmt(P.inception_date))+kv('Expiry Date',fmt(P.expiry_date))+
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Policy Overview <div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">${grid(
+          kv('Insurer',dash(P.insurer))+kv('Policy Ref',dash(P.policy_ref))+kv('Line of Business',dash(P.product))+kv('Currency','<strong>'+dash(P.currency)+'</strong>')+
+          kv('Issue Date',dmy(P.issue_date))+kv('Date of Supply',dmy(P.date_of_supply))+kv('Inception Date',dmy(P.inception_date))+kv('Expiry Date',dmy(P.expiry_date))+
           kv('Policy Type',dash(P.policy_type))+kv('Ex-Gratia Fund',yn(P.ex_gratia_fund))+kv('Branch',dash(P.branch))+kv('Is Reverse Flow',yn(P.is_reverse_flow)))}</div></div>
-        <div class="card"><div class="card-head">$ Policy Financials <span class="muted" style="font-weight:400;font-size:12px">(${risks.length} Risks)</span><div class="spacer"></div><a class="btn sm secondary" onclick="polTab='risks';shell()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Policy Financials <span class="muted" style="font-weight:400;font-size:11px">(${risks.length} Risks · ${dash(P.currency)})</span><div class="spacer"></div><a class="lnk-btn" onclick="polTab='risks';shell()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
           ${sub('PREMIUM SUMMARY')}
-          ${grid(kv('Taxable Premium',money(premTaxable,P.currency))+kv('Non-Taxable',premNonTax?money(premNonTax,P.currency):'—')+kv('Premium VAT',money(premVat,P.currency))+kv('Total Payable','<strong>'+money(premPayable,P.currency)+'</strong>'))}
-          <div style="height:14px"></div>${sub('BROKERAGE SUMMARY')}
-          ${grid(kv('Brokerage Amount',money(brokAmount,P.currency))+kv('Brokerage VAT',money(brokVat,P.currency))+kv('Total Brokerage',money(brokTotal,P.currency))+kv('Average Rate',brokRate?brokRate+'%':'—'))}</div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${kv('Taxable Premium',risks.length?money(premTaxable,P.currency):'')+kv('Non-Taxable',risks.length?money(premNonTax,P.currency):'')+kv('Total Payable',risks.length?'<strong>'+money(premPayable,P.currency)+'</strong>':'')}</div>
+          <div style="border-top:1px solid var(--border-soft);margin:20px 0 16px"></div>${sub('BROKERAGE SUMMARY')}
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">${kv('Brokerage Amount',risks.length?money(brokAmount,P.currency):'')+kv('Average Rate',risks.length&&brokRate?brokRate+'%':'')}</div></div></div>
       </div>
       <div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Insured Entities <div class="spacer"></div><span class="muted" style="font-weight:400;font-size:11px">Single Entity Only</span></div><div class="card-body">
-          <div style="display:flex;align-items:flex-start;gap:8px">
-            <div style="flex:1">${ent?`<a onclick="viewEntity(${ent.id})"><strong>${ent.entity_code}</strong></a>`:''} <span class="muted">|</span> <strong>${dash(P.insured_name)}</strong> <span class="badge approved" style="font-size:10px">Primary</span>
-            <div class="muted" style="margin-top:6px;font-size:12px">Account Code: ${dash(P.account_code||(ent&&ent.account_code))}</div></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Insured Entities <div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Entity</a></div><div class="card-body">
+          <div class="pol-ent">
+            <div style="flex:1;min-width:0">${ent?`<a onclick="viewEntity(${ent.id})" style="font-weight:600;color:var(--text)">${ent.entity_code}</a>`:''} <span class="muted">|</span>
+            <div class="pol-ent-name" title="${dash(P.insured_name)}">${dash(P.insured_name)}</div>
+            <span class="pol-primary">Primary</span>
+            <div class="muted" style="margin-top:6px;font-size:11px">Account Code: <span style="color:var(--text)">${dash(P.account_code||(ent&&ent.account_code))}</span></div></div>
             ${ent?`<span class="badge ${STAGE_CLS[ent.stage]||'draft'}">${ent.stage||'—'}</span>`:''}</div></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Servicing Team <div class="spacer"></div><a class="btn sm secondary" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body" style="padding:0">
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.3-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></svg> Servicing Team <div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body"><div class="pol-tbl pol-svc">
           <table><thead><tr><th></th><th>Handler</th><th>Manager</th></tr></thead><tbody>
           ${POL_SVC_ROLES.map(role=>{const t=svcOf(role);return `<tr><td style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.3px;color:var(--muted)">${role}</td><td>${t.handler||'—'}</td><td>${t.manager||'—'}</td></tr>`;}).join('')}
-          </tbody></table></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-head">% Producers Commission Sharing <div class="spacer"></div><a class="btn sm secondary" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body" style="padding:0">
+          </tbody></table></div></div></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> Producers Commission Sharing <div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body"><div class="pol-tbl">
           <table><thead><tr><th>Producer</th><th class="right">Share (%)</th></tr></thead><tbody>
-          ${comm.length?comm.map(c=>`<tr><td>${c.producer} ${c.handler?'<span class="badge draft" style="font-size:10px">Handler</span>':''}</td><td class="right">${c.share}%</td></tr>`).join('')+`<tr><td><strong>Total</strong></td><td class="right"><strong>${comm.reduce((s,c)=>s+Number(c.share||0),0)}%</strong></td></tr>`
-            :'<tr><td colspan="2" class="muted" style="padding:14px">No commission sharing defined.</td></tr>'}</tbody></table></div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Previous Policy</div><div class="card-body">
+          ${comm.length?comm.map(c=>`<tr><td>${c.producer} ${c.handler?'<span class="pol-handler">Handler</span>':''}</td><td class="right">${c.share}%</td></tr>`).join('')
+            :'<tr><td colspan="2" class="muted" style="padding:14px">No commission sharing defined.</td></tr>'}</tbody></table></div></div></div>
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> Previous Policy<div class="spacer"></div></div><div class="card-body">
           ${P.previous_policy_number?`<a onclick="alert('Opens linked previous policy in the full build.')"><strong>${P.previous_policy_number}</strong></a>`:'<p class="muted" style="margin:0">New policy placement — no previous policy linked.</p>'}</div></div>
       </div></div>`;
   } else if(polTab==='risks'){
@@ -2458,6 +2476,14 @@ function viewPolicy(){
       <div class="card-body" style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);font-size:12px" class="muted">
         <span class="muted">Items per page:</span><select style="width:70px"><option>10</option><option>25</option><option>50</option></select>
         <div class="spacer"></div><span class="muted">1 / 1</span><div class="spacer"></div><span class="muted">${members.length} members</span></div></div>`;
+  } else if(polTab==='invoices'){
+    const inv=[];
+    if(P.insurer_invoice_no) inv.push({no:P.insurer_invoice_no,type:'Insurer Invoice',src:P.policy_number,date:P.issue_date});
+    if(P.brokerage_tax_invoice) inv.push({no:P.brokerage_tax_invoice,type:'Brokerage Tax Invoice',src:P.policy_number,date:P.issue_date});
+    ends.forEach(e=>{const m=e.meta||{};if(m.insurer_invoice_no) inv.push({no:m.insurer_invoice_no,type:'Insurer Invoice',src:e.endorsement_number,date:e.effective_date,amt:m.payable_amount,cur:m.currency});if(m.brokerage_tax_invoice) inv.push({no:m.brokerage_tax_invoice,type:'Brokerage Tax Invoice',src:e.endorsement_number,date:e.effective_date});});
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg> Invoices<br><span class="muted" style="font-weight:400;font-size:12px">Insurer and brokerage tax invoices for ${P.policy_number} and its endorsements</span></div></div>
+      <div class="card-body">${inv.length?`<table><thead><tr><th>Invoice #</th><th>Type</th><th>Source</th><th>Date</th><th class="right">Amount</th></tr></thead><tbody>${inv.map(i=>`<tr><td><strong>${i.no}</strong></td><td>${i.type}</td><td>${i.src}</td><td>${dmy(i.date)}</td><td class="right">${i.amt!=null?money(i.amt,i.cur||P.currency):'—'}</td></tr>`).join('')}</tbody></table>`
+        :`<div style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center"><div style="font-size:26px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div><div style="font-weight:600;margin-top:6px">No Invoices Yet</div><div class="muted" style="font-size:12px;margin-top:4px">No invoices have been recorded for ${P.policy_number}.</div></div>`}</div></div>`;
   } else if(polTab==='payment'){
     const tp=risks.reduce((s,r)=>s+Number(r.taxable||0),0), tpay=risks.reduce((s,r)=>s+Number(r.total_payable||0),0);
     const instTotal=inst.reduce((s,i)=>s+Number(i.amount||0),0), instCur=(inst[0]||{}).currency||P.currency;
@@ -2496,12 +2522,13 @@ function viewPolicy(){
   $('#pc').innerHTML=`
     <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <div><span style="font-size:18px;font-weight:700;color:var(--brand)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Policy: ${P.policy_number}</span> ${statusBadge(P.status)}<br>
-        <span class="muted" style="font-size:13px">${dash(P.policy_ref)} • ${dash(P.product)} • ${dash(P.insurer)} • ${fmt(P.inception_date)} – ${fmt(P.expiry_date)} • <a onclick="${P.entity_id?'viewEntity('+P.entity_id+')':''}" style="${P.entity_id?'':'pointer-events:none'}">${dash(P.insured_name)}</a>${P.source_opportunity?' • Source Opportunity: '+P.source_opportunity:''}</span></div>
+        <div class="muted" style="font-size:13px;margin-top:6px"><strong style="color:var(--text);font-weight:600">${dash(P.policy_ref)}</strong> • ${dash(P.product)} • ${dash(P.insurer)} • ${dmy(P.inception_date)} – ${dmy(P.expiry_date)}</div>
+        <div style="margin-top:6px"><a onclick="${P.entity_id?'viewEntity('+P.entity_id+')':''}" style="font-size:13px;font-weight:600;color:var(--brand);${P.entity_id?'':'pointer-events:none'}">${dash(P.insured_name)}</a></div></div>
       <div class="spacer"></div>
       <a class="btn secondary" onclick="go('portfolio')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back to Policies</a>
       <a class="btn secondary" title="Sync the placed policy to billing" onclick="alert('Sync to Billing becomes available once the policy is placed.')" style="opacity:.55">⟳ Sync to Billing</a>
-      <button class="btn" onclick="alert('Place Policy — submits the policy to the insurer for placement in the full build.')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Place Policy</button></div></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${k===polTab?'active':''}" onclick="polTab='${k}';planIdx=0;shell()">${l}</div>`).join('')}</div>
+</div></div>
+    <div class="tabs ent-view-tabs">${tabs.map(([k,l])=>`<div class="tab ${k===polTab?'active':''}" onclick="polTab='${k}';planIdx=0;shell()">${l}</div>`).join('')}</div>
     ${body}`;
 }
 let memPolicy=null;
