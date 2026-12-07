@@ -269,6 +269,25 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .lnk-btn:hover{text-decoration:underline}
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3d4a5c;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 .pol-ov .card > .card-head{border-bottom:0}
+.ent-card .pol-form{padding:20px 22px 6px;min-height:330px}
+.pol-form .pf-grid{display:grid;gap:0 16px}
+.pol-form .pf-grid.c2{grid-template-columns:1fr 1fr}
+.pol-form .pf-grid.c3{grid-template-columns:1fr 1fr 1fr}
+.pol-form .pf-grid.c4{grid-template-columns:repeat(4,1fr)}
+.pol-form .field{margin-bottom:14px}
+.pol-form input:disabled,.pol-form select:disabled{background-color:#f1f4f8;color:#5c6b7e}
+.ent-card .ent-body label.pf-chk{display:flex;align-items:center;gap:9px;height:32px;margin:0;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;font-size:13px;font-weight:500;cursor:pointer}
+.pf-chk input{width:14px;height:14px;margin:0;accent-color:var(--brand)}
+.pf-money{display:flex;align-items:center;height:32px;border:1px solid var(--border);border-radius:6px;background:#f1f4f8;overflow:hidden;font-size:13px}
+.pf-cur{display:inline-flex;align-items:center;height:100%;padding:0 9px;background:#e8edf4;border-right:1px solid var(--border);font-size:10px;font-weight:700;color:#4b5a6e}
+.pf-money span:last-child{padding:0 10px}
+.ent-card .ent-body input.pf-sm:not([type=checkbox]){height:26px;width:110px;padding:0 8px;font-size:12px}
+.pf-amt{display:flex;align-items:center;height:26px;width:144px;border:1px solid #d9dfe7;border-radius:5px;overflow:hidden}
+.ent-card .ent-body .pf-amt input:not([type=checkbox]){border:0;height:24px;padding:0 8px;font-size:12px;color:var(--brand);border-radius:0;width:100%}
+.ent-card .ent-body.pol-form input:not([type=checkbox]):not([type=radio]):not(.pf-sm), .ent-card .ent-body.pol-form select{height:32px;font-size:13px;width:100%}
+.ent-card .ent-body.pol-form .svc-input input:not([type=checkbox]){height:30px}
+.ent-modal-card .ent-body.pol-form{min-height:300px}
+.ent-card .ent-body.pol-form .pf-amt input:not([type=checkbox]){height:24px;border:0}
 .ent-view-body .card.pol-flat > .card-head{border-bottom:0}
 .ent-view-body .card.pol-flat > .card-body{padding-top:4px}
 .pol-empty{border:1.5px dashed var(--border);border-radius:8px;padding:42px 20px;text-align:center;background:#fbfcfe}
@@ -2270,90 +2289,117 @@ function memMenu(pid,ev){ ev.stopPropagation(); closeEntMenu();
 }
 function openPolicy(id){ polViewId=id; polTab='overview'; planIdx=0; nav='policy-view'; shell(); }
 function editPolicy(id){ registerPolicyModal(id); }
-let polRegTab='overview', polRegRisks=[], polRegId=null, polRegNo='';
-function registerPolicyModal(id){
-  polRegId=id||null; polRegTab='overview';
+let polRegTab='overview', polRegRisks=[], polRegId=null, polRegNo='', polRegInst=[], polRegTabs=[];
+function registerPolicyModal(id,startTab){
+  polRegId=id||null;
   const p = id ? (POLICIES.find(x=>x.id===id)||{}) : {};
   polRegNo = id ? (p.policy_number||'') : nextPolicyNo();
   polRegRisks = id ? PRISKS.filter(r=>r.policy_id===id).map(r=>({...r})) : [];
-  const insurers=[...new Set([...ENTITIES.filter(e=>e.entity_type==='insurer').map(e=>e.name),'ADNIC','Zurich','AIG','Sukoon','Chubb','Beazley'])].sort();
-  const lobs=['Property','Marine Cargo','General Liability','Engineering','Motor Fleet','Group Medical','Group Life','Medical'];
+  polRegInst = id ? PINSTALL.filter(i=>i.policy_id===id).sort((x,y)=>x.installment_no-y.installment_no).map(i=>({ppw_date:i.ppw_date||'',due_date:i.due_date||'',amount:Number(i.amount||0)})) : [];
+  if(!polRegInst.length) polRegInst=[{ppw_date:'',due_date:'',amount:0}];
+  // Editing shows the 4 sections; Coverage Risks only when opened from Edit Risks (or when registering)
+  polRegTabs = (!id||startTab==='risks') ? ['overview','risks','payment','endlogic','team'] : ['overview','payment','endlogic','team'];
+  const insurers=[...new Set([...ENTITIES.filter(e=>e.entity_type==='insurer').map(e=>e.name),'ADNIC','Zurich','AIG','Sukoon','Chubb','Beazley',p.insurer].filter(Boolean))].sort();
+  const lobs=[...new Set(['Property','Marine Cargo','General Liability','Engineering','Motor Fleet','Group Medical','Group Life','Medical',p.product].filter(Boolean))];
   const clients=ENTITIES.filter(e=>e.entity_type==='client');
-  const sel=(id2,opts,v,ph)=>`<select id="${id2}" style="width:100%">${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+  const sel=(id2,opts,v,ph,dis)=>`<select id="${id2}" style="width:100%" ${dis?'disabled':''}>${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   const SVC=['Producer','Customer Rel.','Billing','Endorsements','Claims'];
-  const svcOf=(role)=>{ const e=ENTITIES.find(x=>x.id===p.entity_id); const t=((e&&e.servicing_team)||[]).find(x=>x.role===role)||{}; return t; };
-  const html=`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Register Policy: ${polRegNo}<br><span class="muted" style="font-weight:400;font-size:11px">Record a new insurance policy, schedule installments, endorsement logic, and coverage risks</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
-    <div class="card-body">
-      <div class="tabs" style="margin-bottom:16px">
-        ${['overview:Policy Overview','risks:Coverage Risks','payment:Payment & Installments','endlogic:Endorsement Logic','team:Servicing Team'].map(t=>{const[k,l]=t.split(':');return `<div class="tab" id="prt-${k}" onclick="setPolRegTab('${k}')">${l}</div>`;}).join('')}
-      </div>
+  const ent=ENTITIES.find(x=>x.id===p.entity_id);
+  const svcOf=(role)=>((ent&&ent.servicing_team)||[]).find(x=>x.role===role)||{};
+  const cur=p.currency||'AED';
+  const prem=polRegRisks.reduce((t,r)=>t+Number(r.taxable||0),0), pay=polRegRisks.reduce((t,r)=>t+Number(r.total_payable||0),0);
+  const money2=(v)=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const svcIn=(pre,role,val,ph)=>`<div class="svc-input"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="${pre}-${role.replace(/[^a-z]/gi,'')}" list="svc-people" autocomplete="off" value="${escAttr(val||'')}" placeholder="${ph}"><button type="button" class="svc-clr" tabindex="-1" title="Clear" onmousedown="event.preventDefault()" onclick="svcClear(this)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
+  const labels={overview:'Policy Overview',risks:'Coverage Risks',payment:'Payment & Installments',endlogic:'Endorsement Logic',team:'Servicing Team'};
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">${id?'Edit Policy':'Register Policy'}: ${polRegNo}</div><div class="ent-sub">${id?'Modify policy details, installments, reverse flow, endorsement rules, and servicing team':'Record a new insurance policy, schedule installments, endorsement logic, and coverage risks'}</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="tabs ent-tabs">${polRegTabs.map(k=>`<div class="tab" id="prt-${k}" onclick="setPolRegTab('${k}')">${labels[k]}</div>`).join('')}</div>
+    <div class="card-body ent-body pol-form">
       <div id="prp-overview" class="prpanel">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div class="field"><label>Policy ID</label><input style="width:100%" value="${polRegNo}" disabled></div>
-          <div class="field"><label>Policy Ref</label><input id="prref" style="width:100%" value="${p.policy_ref||''}" placeholder="e.g. REF-PROP-2026"></div>
+        <div class="pf-grid c3">
+          <div class="field"><label>Policy ID</label><input value="${polRegNo}" disabled></div>
+          <div class="field"><label>Policy Ref</label><input id="prref" value="${escAttr(p.policy_ref||'')}" placeholder="e.g. REF-PROP-2026"></div>
+          <div class="field"><label>Policy Currency</label>${sel('prcur',['AED','USD','EUR','GBP','SAR'],cur)}</div>
+        </div>
+        <div class="pf-grid c2">
           <div class="field"><label>Policy Type</label>${sel('prtype',['New','Renewal','Reinstatement','Short Period'],p.policy_type||'New')}</div>
-          <div class="field" style="display:flex;align-items:flex-end"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="prexg" ${p.ex_gratia_fund?'checked':''} style="width:auto"> Ex-Gratia Fund</label></div>
-          <div class="field"><label>Insurer <span style="color:var(--danger)">*</span></label>${sel('prins',insurers,p.insurer||'ADNIC')}</div>
+          <div class="field"><label>&nbsp;</label><label class="pf-chk"><input type="checkbox" id="prexg" ${p.ex_gratia_fund?'checked':''}> Ex-Gratia Fund</label></div>
+        </div>
+        <div class="pf-grid c2">
+          <div class="field"><label>Insurer</label>${sel('prins',insurers,p.insurer||'ADNIC')}</div>
           <div class="field"><label>Line of Business</label>${sel('prlob',lobs,p.product||'Property')}</div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px">
-          <div class="field"><label>Issue Date</label><input id="priss" type="date" style="width:100%" value="${p.issue_date||''}"></div>
-          <div class="field"><label>Date of Supply</label><input id="prsup" type="date" style="width:100%" value="${p.date_of_supply||''}"></div>
-          <div class="field"><label>Inception Date</label><input id="princ" type="date" style="width:100%" value="${p.inception_date||''}"></div>
-          <div class="field"><label>Expiry Date</label><input id="prexp" type="date" style="width:100%" value="${p.expiry_date||''}"></div>
+        <div class="pf-grid c4">
+          <div class="field"><label>Issue Date</label><input id="priss" type="date" value="${p.issue_date||''}"></div>
+          <div class="field"><label>Date of Supply</label><input id="prsup" type="date" value="${p.date_of_supply||''}"></div>
+          <div class="field"><label>Inception Date</label><input id="princ" type="date" value="${p.inception_date||''}"></div>
+          <div class="field"><label>Expiry Date</label><input id="prexp" type="date" value="${p.expiry_date||''}"></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
-          <div class="field"><label>Branch</label>${sel('prbr',['Dubai','Abu Dhabi','Sharjah','London'],p.branch||'',' — Select Branch — ')}</div>
-          <div class="field" style="display:flex;align-items:flex-end"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="prrev" ${p.is_reverse_flow?'checked':''} style="width:auto"> Is Reverse Flow</label></div>
-          <div class="field"><label>Reverse Party</label>${sel('prrp',['Client','Insurer','Broker'],'',' — Select Reverse Party — ')}</div>
+        <div class="pf-grid c3">
+          <div class="field"><label>Branch</label>${sel('prbr',['Dubai','Abu Dhabi','Sharjah','London'],p.branch||'','— Select Branch —')}</div>
+          <div class="field"><label>&nbsp;</label><label class="pf-chk"><input type="checkbox" id="prrev" ${p.is_reverse_flow?'checked':''} onchange="document.getElementById('prrp').disabled=!this.checked;if(!this.checked)document.getElementById('prrp').value=''"> Is Reverse Flow</label></div>
+          <div class="field"><label>Reverse Party</label>${sel('prrp',['Client','Insurer','Broker'],p.reverse_party||'','— Select Reverse Party —',!p.is_reverse_flow)}</div>
         </div>
-        <div class="field"><label>Primary Insured Entity <span style="color:var(--danger)">*</span> <span class="muted" style="font-weight:400">(Account stage only)</span></label>
-          <select id="prent" style="width:100%">${clients.map(e=>`<option value="${e.id}" ${e.id===p.entity_id?'selected':''}>${e.entity_code} - ${e.name}</option>`).join('')}</select></div>
+        ${id?'':`<div class="field"><label>Primary Insured Entity <span style="color:var(--danger)">*</span> <span class="muted" style="font-weight:400">(Account stage only)</span></label>
+          <select id="prent" style="width:100%">${clients.map(e=>`<option value="${e.id}">${e.entity_code} - ${e.name}</option>`).join('')}</select></div>`}
       </div>
       <div id="prp-risks" class="prpanel" style="display:none">
         <div style="text-align:right;margin-bottom:10px"><a class="btn sm" onclick="addCoverageRisk()">+ Add Coverage Risk</a></div>
         <div id="prrisks"></div>
       </div>
       <div id="prp-payment" class="prpanel" style="display:none">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="pf-grid c4">
           <div class="field"><label>Invoice Frequency</label>${sel('prinvf',['Annual','Semi-Annual','Quarterly','Monthly'],p.invoice_frequency||'Annual')}</div>
-          <div class="field"><label>Insurer Invoice No</label><input id="prinvno" style="width:100%" placeholder="e.g. INV-ZUR-0040"></div>
-          <div class="field"><label>Brokerage Tax Invoice</label><input id="prbti" style="width:100%" placeholder="e.g. BTI-2026-0001"></div>
-          <div class="field"><label>Installment Count</label>${sel('prinst',['1 (Default)','2','3','4','12'],'1 (Default)')}</div>
-          <div class="field"><label>Total Premium</label><input style="width:100%" value="AED 0.00" disabled></div>
-          <div class="field"><label>Total Payable</label><input style="width:100%" value="AED 0.00" disabled></div>
+          <div class="field"><label>Installment Count</label><select id="prinst" style="width:100%" onchange="polRegSetCount(+this.value)">${[1,2,3,4,6,12].map(n=>`<option value="${n}" ${n===polRegInst.length?'selected':''}>${n}${n===1?' (Default)':''}</option>`).join('')}</select></div>
+          <div class="field"><label>Total Premium</label><div class="pf-money"><span class="pf-cur">${cur}</span><span>${money2(prem)}</span></div></div>
+          <div class="field"><label>Total Payable</label><div class="pf-money"><span class="pf-cur">${cur}</span><span id="prpay" data-v="${pay}">${money2(pay)}</span></div></div>
         </div>
-        <div style="display:flex;align-items:center"><strong style="font-size:13px">Installment Schedule</strong><div class="spacer"></div><a class="btn sm secondary" onclick="alert('Auto-calculates installment amounts in the full build.')">Calculate</a></div>
-        <table style="margin-top:8px"><thead><tr><th>#</th><th>PPW Date</th><th>Date</th><th>Amount</th></tr></thead>
-        <tbody><tr><td>1</td><td><input type="date" style="padding:5px"></td><td><input type="date" style="padding:5px"></td><td><span class="muted">AED</span> <input type="number" value="0" style="width:120px;padding:5px"></td></tr></tbody></table>
+        <div style="display:flex;align-items:center;margin:4px 0 8px"><strong style="font-size:13px;color:var(--heading)">Installment Schedule</strong><div class="spacer"></div><a class="lnk-btn" onclick="polRegCalc()">Calculate</a></div>
+        <div class="svc-wrap"><table class="svc-table"><thead><tr><th style="width:40px">#</th><th>PPW Date</th><th>Date</th><th>Amount</th></tr></thead><tbody id="prinstbody"></tbody></table></div>
       </div>
       <div id="prp-endlogic" class="prpanel" style="display:none">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div class="field"><label>Endorsement Invoice Frequency</label>${sel('pref',['Per Transaction','Annual','Monthly'],'Per Transaction')}</div>
-          <div class="field"><label>Endorsement Invoice Case</label>${sel('prec',['Single Transaction','Consolidated'],'Single Transaction')}</div>
-          <div class="field"><label>Endorsement Refund Calculation</label>${sel('prrc',['Prorated','Short Rate','No Refund'],'Prorated')}</div>
-          <div class="field"><label>Endorsement Additional Clause</label>${sel('prac',['365 days','180 days','90 days','None'],'365 days')}</div>
+        <div class="pf-grid c2">
+          <div class="field"><label>Endorsement Invoice Frequency</label>${sel('pref',['Per Transaction','Annual','Monthly'],p.end_invoice_frequency||'Per Transaction')}</div>
+          <div class="field"><label>Endorsement Invoice Case</label>${sel('prec',['Single Transaction','Consolidated'],p.end_invoice_case||'Single Transaction')}</div>
+          <div class="field"><label>Endorsement Refund Calculation</label>${sel('prrc',['Prorated','Short Rate','No Refund'],p.end_refund_calc||'Prorated')}</div>
+          <div class="field"><label>Endorsement Additional Clause</label>${sel('prac',['365 days','180 days','90 days','None'],p.end_additional_clause||'365 days')}</div>
         </div>
       </div>
       <div id="prp-team" class="prpanel" style="display:none">
-        <table><thead><tr><th></th><th>Handler</th><th>Manager</th></tr></thead><tbody>
-        ${SVC.map(role=>{const t=svcOf(role);return `<tr><td style="font-weight:700;text-transform:uppercase;font-size:11px;color:var(--muted)">${role}</td>
-          <td><input id="prh-${role.replace(/[^a-z]/gi,'')}" style="width:100%" value="${t.handler||''}" placeholder="Search handler…"></td>
-          <td><input id="prm-${role.replace(/[^a-z]/gi,'')}" style="width:100%" value="${t.manager||''}" placeholder="Search manager…"></td></tr>`;}).join('')}
-        </tbody></table>
+        <datalist id="svc-people">${svcPeople().map(n=>`<option value="${escAttr(n)}">`).join('')}</datalist>
+        <div class="svc-wrap"><table class="svc-table"><thead><tr><th></th><th>Handler</th><th>Manager</th></tr></thead><tbody>
+        ${SVC.map(role=>{const t=svcOf(role);return `<tr><td class="svc-role">${role}</td><td>${svcIn('prh',role,t.handler,'Search handler...')}</td><td>${svcIn('prm',role,t.manager,'Search manager...')}</td></tr>`;}).join('')}
+        </tbody></table></div>
       </div>
-      <div class="toolbar" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
-        <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
-        <button class="btn secondary" onclick="savePolicyModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save Policy</button>
-        <button class="btn" id="prnext" onclick="polRegNext()">Next Section</button>
-      </div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn secondary" onclick="savePolicyModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> ${id?'Save Changes':'Save Policy'}</button>
+      <button type="button" class="btn" id="prnext" onclick="polRegNext()">Next Section</button>
     </div>`;
-  _ov(html,980); setPolRegTab('overview');
+  const ov=_ov(html,690); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  renderPolRegInst(); setPolRegTab(startTab&&polRegTabs.includes(startTab)?startTab:'overview');
 }
-const POL_REG_TABS=['overview','risks','payment','endlogic','team'];
-function setPolRegTab(k){ polRegTab=k; POL_REG_TABS.forEach(t=>{ const tab=document.getElementById('prt-'+t),pan=document.getElementById('prp-'+t); if(tab)tab.classList.toggle('active',t===k); if(pan)pan.style.display=(t===k)?'':'none'; });
-  const nx=document.getElementById('prnext'); if(nx) nx.style.display=(k==='team')?'none':''; if(k==='risks') renderPolRegRisks(); }
-function polRegNext(){ const i=POL_REG_TABS.indexOf(polRegTab); if(i<POL_REG_TABS.length-1) setPolRegTab(POL_REG_TABS[i+1]); }
+function renderPolRegInst(){ const el=document.getElementById('prinstbody'); if(!el) return; const cur=(document.getElementById('prcur')||{}).value||'AED';
+  el.innerHTML=polRegInst.map((r,i)=>`<tr><td>${i+1}</td>
+    <td><input type="date" class="pf-sm" value="${r.ppw_date||''}" onchange="polRegInst[${i}].ppw_date=this.value"></td>
+    <td><input type="date" class="pf-sm" value="${r.due_date||''}" onchange="polRegInst[${i}].due_date=this.value"></td>
+    <td><div class="pf-amt"><span class="pf-cur">${cur}</span><input type="number" min="0" step="0.01" value="${r.amount||0}" onchange="polRegInst[${i}].amount=+this.value||0"></div></td></tr>`).join(''); }
+function polRegSetCount(n){ while(polRegInst.length<n) polRegInst.push({ppw_date:'',due_date:'',amount:0}); polRegInst.length=n; polRegCalc(true); }
+function polRegCalc(datesOnly){ const n=polRegInst.length; const inc=(document.getElementById('princ')||{}).value||(document.getElementById('priss')||{}).value;
+  const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const pay=Number((document.getElementById('prpay')||{dataset:{}}).dataset.v||0);
+  polRegInst.forEach((r,i)=>{ if(inc){ const d=new Date(inc+'T00:00:00'); d.setMonth(d.getMonth()+Math.round(12/n)*i); r.due_date=iso(d); const w=new Date(d); w.setDate(w.getDate()+30); r.ppw_date=iso(w); }
+    if(!datesOnly) r.amount=Math.round(pay/n*100)/100; });
+  if(!datesOnly&&n) polRegInst[n-1].amount=Math.round((pay-polRegInst.slice(0,-1).reduce((t,r)=>t+r.amount,0))*100)/100;
+  renderPolRegInst(); }
+function setPolRegTab(k){ polRegTab=k; ['overview','risks','payment','endlogic','team'].forEach(t=>{ const tab=document.getElementById('prt-'+t),pan=document.getElementById('prp-'+t); if(tab)tab.classList.toggle('active',t===k); if(pan)pan.style.display=(t===k)?'':'none'; });
+  const nx=document.getElementById('prnext'); if(nx) nx.style.display=(k===polRegTabs[polRegTabs.length-1])?'none':''; if(k==='risks') renderPolRegRisks(); if(k==='payment') renderPolRegInst(); }
+function polRegNext(){ const i=polRegTabs.indexOf(polRegTab); if(i<polRegTabs.length-1) setPolRegTab(polRegTabs[i+1]); }
 function renderPolRegRisks(){ const el=document.getElementById('prrisks'); if(!el) return;
   if(!polRegRisks.length){ el.innerHTML=`<div style="border:2px dashed var(--border);border-radius:10px;padding:34px;text-align:center"><div style="font-weight:600">No Coverage Risks Added</div><div class="muted" style="font-size:12px;margin-top:4px">Policies start with no default coverage risks. Click Add Coverage Risk above to define sum insured, premium and brokerage, or save the policy and add risks later.</div></div>`; return; }
   el.innerHTML=`<table><thead><tr><th>Plan Name</th><th>Category</th><th>Lives</th><th>Sum Insured</th><th>Taxable</th><th>Total Payable</th><th></th></tr></thead><tbody>${polRegRisks.map((r,i)=>`<tr>
@@ -2369,13 +2415,14 @@ function addCoverageRisk(){ polRegRisks.push({plan_name:'New Plan',category:'',n
 function savePolicyModal(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
   const gc=(id)=>{ const el=document.getElementById(id); return el?el.checked:false; };
-  const entId=+g('prent')||null; const ent=ENTITIES.find(e=>e.id===entId);
+  const old=polRegId?(POLICIES.find(x=>x.id===polRegId)||{}):{};
+  const entId=polRegId?(old.entity_id||null):(+g('prent')||null); const ent=ENTITIES.find(e=>e.id===entId);
   const data={policy_number:polRegNo,policy_ref:g('prref'),policy_type:g('prtype'),ex_gratia_fund:gc('prexg'),
     insurer:g('prins'),product:g('prlob'),issue_date:g('priss'),date_of_supply:g('prsup'),inception_date:g('princ'),expiry_date:g('prexp'),
-    branch:g('prbr'),is_reverse_flow:gc('prrev'),entity_id:entId,insured_name:ent?ent.name:'',currency:'AED',
-    invoice_frequency:g('prinvf'),end_invoice_frequency:g('pref'),end_invoice_case:g('prec'),end_refund_calc:g('prrc'),end_additional_clause:g('prac'),
+    branch:g('prbr'),is_reverse_flow:gc('prrev'),reverse_party:gc('prrev')?g('prrp'):'',entity_id:entId,insured_name:ent?ent.name:(old.insured_name||''),currency:g('prcur')||'AED',
+    invoice_frequency:g('prinvf'),installments_count:polRegInst.length,end_invoice_frequency:g('pref'),end_invoice_case:g('prec'),end_refund_calc:g('prrc'),end_additional_clause:g('prac'),
     line_of_business:(/medical|life/i.test(g('prlob'))?'people_solutions':(/motor/i.test(g('prlob'))?'motor':'corporate_risk')),
-    brokerage_rate:10,status:polRegId?undefined:'draft'};
+    brokerage_rate:polRegId?undefined:10,status:polRegId?undefined:'draft'};
   Object.keys(data).forEach(k=>data[k]===undefined&&delete data[k]);
   let pid;
   if(polRegId){ Object.assign(POLICIES.find(x=>x.id===polRegId),data); pid=polRegId; PRISKS=PRISKS.filter(r=>r.policy_id!==pid); }
@@ -2384,7 +2431,9 @@ function savePolicyModal(){
   // persist servicing team onto the entity
   if(ent){ const team=blankTeam(); SVC.forEach(role=>{ const key=role.replace(/[^a-z]/gi,''); const h=g('prh-'+key),m=g('prm-'+key); let t=team.find(x=>x.role===role); if(!t){ t={role,visible_to_client:false,handler:'',manager:''}; team.push(t);} t.handler=h; t.manager=m; }); ent.servicing_team=team; }
   polRegRisks.forEach((r,i)=>{ PRISKS.push({id:Math.max(0,...PRISKS.map(x=>x.id))+1+i,policy_id:pid,...r}); });
-  closeOv(); go('portfolio');
+  const icur=data.currency; let iid=Math.max(0,...PINSTALL.map(x=>x.id||0));
+  PINSTALL=PINSTALL.filter(i=>i.policy_id!==pid).concat(polRegInst.map((r,i)=>({id:++iid,policy_id:pid,installment_no:i+1,ppw_date:r.ppw_date,due_date:r.due_date,amount:Number(r.amount||0),currency:icur})));
+  closeOv(); if(polRegId&&nav==='policy-view') shell(); else go('portfolio');
 }
 let polViewId=null, polTab='overview', planIdx=0;
 const yn=(v)=>v?'Yes':'No', dash=(v)=>(v==null||v==='')?'—':v;
@@ -2425,7 +2474,7 @@ function viewPolicy(){
           kv('Insurer',dash(P.insurer))+kv('Policy Ref',dash(P.policy_ref))+kv('Line of Business',dash(P.product))+kv('Currency','<strong>'+dash(P.currency)+'</strong>')+
           kv('Issue Date',dmy(P.issue_date))+kv('Date of Supply',dmy(P.date_of_supply))+kv('Inception Date',dmy(P.inception_date))+kv('Expiry Date',dmy(P.expiry_date))+
           kv('Policy Type',dash(P.policy_type))+kv('Ex-Gratia Fund',yn(P.ex_gratia_fund))+kv('Branch',dash(P.branch))+kv('Is Reverse Flow',yn(P.is_reverse_flow)))}</div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Policy Financials <span class="muted" style="font-weight:400;font-size:11px">(${risks.length} Risks · ${dash(P.currency)})</span><div class="spacer"></div><a class="lnk-btn" onclick="polTab='risks';shell()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Policy Financials <span class="muted" style="font-weight:400;font-size:11px">(${risks.length} Risks · ${dash(P.currency)})</span><div class="spacer"></div><a class="lnk-btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
           ${sub('PREMIUM SUMMARY')}
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${kv('Taxable Premium',risks.length?money(premTaxable,P.currency):'')+kv('Non-Taxable',risks.length?money(premNonTax,P.currency):'')+kv('Total Payable',risks.length?'<strong>'+money(premPayable,P.currency)+'</strong>':'')}</div>
           <div style="border-top:1px solid var(--border-soft);margin:20px 0 16px"></div>${sub('BROKERAGE SUMMARY')}
@@ -2454,12 +2503,12 @@ function viewPolicy(){
     const subH=(t)=>`<p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--brand)">${t}</p>`;
     const g2=(c)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${c}</div>`;
     const g5=(c)=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px">${c}</div>`;
-    if(!risks.length) body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="editPolicy(${P.id});setPolRegTab('risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"></div><div class="pol-empty-t">No Covered Risks Recorded</div><div class="pol-empty-s">No coverage risks have been added to this policy yet. Click Edit Risks above to add coverage lines, sum insured, deductibles, premium, brokerage terms, and linked entities.</div></div></div></div>`;
+    if(!risks.length) body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"></div><div class="pol-empty-t">No Covered Risks Recorded</div><div class="pol-empty-s">No coverage risks have been added to this policy yet. Click Edit Risks above to add coverage lines, sum insured, deductibles, premium, brokerage terms, and linked entities.</div></div></div></div>`;
     else { const r=risks[planIdx]||risks[0];
       const brate=r.brokerage_rate!=null?r.brokerage_rate:10;
       const bamt=r.brokerage_amount!=null?r.brokerage_amount:Number(r.taxable||0)*brate/100;
       const bvat=r.brokerage_vat_amount!=null?r.brokerage_vat_amount:bamt*0.05;
-      body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="editPolicy(${P.id});setPolRegTab('risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
+      body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Covered Risks<br><span class="muted" style="font-weight:400;font-size:12px">Coverage limits, deductibles, premiums, brokerage terms, and linked entities for ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(${P.id},'risks')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Risks</a></div><div class="card-body">
         <div style="display:flex;gap:8px;margin-bottom:18px">${risks.map((x,i)=>`<div onclick="planIdx=${i};shell()" style="padding:7px 14px;border-radius:7px;border:1px solid ${i===planIdx?'var(--brand)':'var(--border)'};background:${i===planIdx?'var(--brand-light)':'#fff'};color:${i===planIdx?'var(--brand)':'inherit'};cursor:pointer;font-weight:600;font-size:13px">${x.plan_name}</div>`).join('')}</div>
         ${g2(kv('Category',dash(r.category))+kv('Number of Lives',dash(r.number_of_lives))+kv('Subline of Business',dash(r.subline_of_business))+kv('Sum Insured/Limit',r.sum_insured!=null&&r.sum_insured!==''?money(r.sum_insured,P.currency):'')+kv('Deductible',dash(r.deductible))+kv('Coinsurance',dash(r.coinsurance)))}
         <div style="margin-top:16px">${kv('Network',dash(r.network))}</div>
