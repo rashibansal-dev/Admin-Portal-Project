@@ -16,29 +16,29 @@ endorsements-project/
 │  └─ schema.sql            PostgreSQL schema + seed data (tables, then additive UI-update columns)
 ├─ python-api/              FastAPI backend  (port 8000)
 ├─ node-api/                Express backend  (port 8001)  ← default the frontend calls
-├─ frontend/
-│  ├─ index.html            ★ COMPLETE APP — every screen, runs standalone (in-memory demo data)
-│  ├─ css/ , js/            original API-connected frontend assets
-│  └─ *.html                original per-screen pages (api-connected version)
+├─ frontend/                ★ THE UI — every screen, data stored in PostgreSQL
+│  ├─ index.html            the complete single-file app
+│  ├─ js/db-sync.js         sign-in + loads/saves all UI data via the Node API
+│  └─ img/
+├─ backupUI/                old per-screen pages (login.html, ...) — backup only, NOT used
 └─ docs/
    ├─ ARCHITECTURE.md
    └─ TEST_CASES.md
 ```
 
-### Two ways to run the frontend
+### The frontend
 
-**A) Fastest — the complete single-file app (`frontend/index.html`)**
-Open it directly in a browser, or serve the folder. It contains **every screen** we built
-(Dashboard, Entities + popup + ⋮ menu, Policies Portfolio with lifecycle status, the full
-Policy workspace with all tabs, the complete Endorsements module with member-removal, and
-the complete Claims module). It uses **in-memory demo data**, so it needs **no backend** and
-shows all screens immediately. Login: **admin / password123**.
+`frontend/index.html` contains **every screen** (Dashboard, Entities + popup + ⋮ menu,
+Policies Portfolio with lifecycle status, the full Policy workspace with all tabs, the
+complete Endorsements module with member-removal, and the complete Claims module).
+Sign-in is checked against the `users` table, and all data is loaded from and saved to
+PostgreSQL (table `ui_collections`, one JSONB array per collection; query records through
+the `ui_records` view). It needs the **Node API** running. Login: **admin / password123**.
 
-**B) Full stack — Python/Node API + PostgreSQL**
-The APIs and schema below are the database-backed foundation. `schema.sql` now carries the
-data model for every new screen (entity stage/account code, policy brokerage & commission,
-rich claim-request fields, policy/claim documents, complaints). Wire `frontend/index.html`'s
-data calls to the API as you extend it, or use the original per-screen pages.
+On the first sign-in against an empty `ui_collections` table, the UI's built-in demo data
+is written to the database. To reset to the demo data: `DELETE FROM ui_collections;`
+
+The older per-screen pages were moved to `backupUI/` and are not used.
 
 ---
 
@@ -110,4 +110,4 @@ Open the URL it prints. Login **admin / password123**.
   HMAC bearer tokens (stdlib only), the same endpoints and ID scheme
   (`PO-YY-#####`, `EN{CR|PS|MO}-YY-####`, `CL{CR|PS|MO}-YY-####`, `EI-#####`).
 - `schema.sql` is additive at the end — safe to re-run on an existing database.
-- The single-file `frontend/index.html` is the authoritative, complete UI reference.
+- `frontend/index.html` is the only UI in use; `backupUI/` is kept for reference only.
