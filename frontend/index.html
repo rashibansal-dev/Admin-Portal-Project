@@ -264,6 +264,23 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-foot { margin: 0; padding: 16px 26px; background: #f8fafc; border-top: 1px solid var(--border); }
 .ent-card .ent-foot .btn { height: 38px; padding: 0 16px; font-size: 13.5px; }
 .acct-card { width: 100%; max-width: 482px; }
+/* entity page tabs: active tab gets a soft background */
+.ent-view-tabs .tab { padding: 10px 18px; font-size: 14px; border-radius: 6px 6px 0 0; color: #4b5a6e; }
+.ent-view-tabs .tab.active { background: #e9eef6; color: var(--heading); }
+/* entity page Policies / Endorsements / Claims / Documents / Complaints cards */
+.ent-view-body .card > .card-head { margin: 0 22px; padding: 18px 0 14px; border-bottom: 1px solid var(--border-soft); }
+.ent-view-body .card > .card-head .muted { font-size: 13px !important; }
+.ent-view-body .card > .card-head .btn { height: 36px; padding: 0 16px; font-size: 13.5px; }
+.ent-view-body .card > .card-body:not([style*="padding:0"]) { padding: 16px 22px; }
+.ent-view-body .card > .card-body[style*="padding:0"] { margin: 0 22px 22px; border: 1px solid var(--border) !important; border-radius: 8px; overflow: hidden; }
+.ent-view-body .card > .card-body[style*="padding:0"]:has(+ .card-body) { margin-bottom: 0; border-radius: 8px 8px 0 0; }
+.ent-view-body .card > .card-body[style*="padding:0"] + .card-body { margin: 0 22px 22px; padding: 12px 14px !important; border: 1px solid var(--border) !important; border-top: 0 !important; border-radius: 0 0 8px 8px; }
+.ent-view-body table thead th { background: #e8eef8; color: var(--heading); font-size: 13.5px; font-weight: 700; padding-top: 12px; padding-bottom: 12px; }
+.ent-view-body .toolbar input, .ent-view-body .toolbar select { height: 38px; font-size: 13.5px; border-radius: 6px; border-color: #d9dfe7; }
+.ent-view-body .toolbar input[placeholder^="Search"] { padding-left: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center / 15px; }
+.ent-view-body .toolbar select, .ent-view-body .card-body select { appearance: none; -webkit-appearance: none; padding: 0 34px 0 13px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6b7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center / 15px; }
+.ent-view-body .card-body select[style*="width:70px"] { height: 30px; padding-right: 26px; background-position: right 6px center; }
+
 /* New Complaint form (shares the entity form look) */
 .cmp-card { width: 820px !important; }
 .cmp-card .cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px; row-gap: 2px; }
@@ -768,7 +785,7 @@ function viewList(){
       <div><h2 style="margin:0 0 3px;font-size:20px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Endorsements${ALL?'':': '+L}</h2>
         <p class="muted" style="margin:0">${ALL?'Policy alterations, mid-term schedule amendments, and medical member endorsements':'Endorsements linked through '+L+' lines of business and policies'}</p></div>
       <div class="spacer"></div><a class="btn secondary" onclick="go('email-import')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Import from Email</a>
-      <a class="btn" onclick="lobScope='${ALL?'':listLob}'; openForm(null)">+ Issue Endorsement</a></div></div>
+      <a class="btn" onclick="lobScope='${ALL?'':listLob}'; openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Issue Endorsement</a></div></div>
     <div class="toolbar">
       <input id="q" placeholder="Search by endorsement #, policy #, entity, or description…" style="flex:1;min-width:240px" value="${escAttr(listFilter.q)}">
       <select id="ln"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${l}" ${listFilter.line===l?'selected':''}>${l}</option>`).join('')}</select>
@@ -1228,7 +1245,7 @@ function viewLob(code){
       <h2 style="margin:0;font-size:18px">${LOB_LABEL[code]} <span class="muted" style="font-weight:400">— line of business</span></h2>
       <div class="spacer"></div>
       <a class="btn secondary" onclick="polLob='${code}'; editPolicy(null)">+ Add policy</a>
-      <a class="btn" onclick="lobScope='${code}'; openForm(null)">+ New endorsement</a>
+      <a class="btn" onclick="lobScope='${code}'; openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New endorsement</a>
     </div>
     <div class="stat-grid">
       <div class="stat"><div class="label">Policies</div><div class="value">${pols.length}</div></div>
@@ -1303,7 +1320,7 @@ function viewEntities(){
       <div><h2 style="margin:0 0 3px;font-size:22px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Entity List</h2>
         <p class="muted" style="margin:0">Manage all entities, groups, individuals, subsidiaries and accounts</p></div>
       <div class="spacer"></div>
-      <a class="btn" onclick="openEntity(null)">+ New Entity</a>
+      <a class="btn" onclick="openEntity(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Entity</a>
       <a class="btn secondary" title="More" onclick="entListMenu(event)" style="padding:7px 11px;font-size:18px;line-height:1">⋮</a></div></div>
     <div class="card"><div class="card-body">
       <div class="toolbar" style="margin:0">
@@ -1508,7 +1525,7 @@ function viewEntityDetail(){
       return okQ&&okL&&okS;
     });
     const o=(v,l,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${l}</option>`;
-    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Insurance Policies<br><span class="muted" style="font-weight:400;font-size:12px">Active coverages, binders, and internal policy references</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(null)">+ Register Policy</a></div>
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Insurance Policies<br><span class="muted" style="font-weight:400;font-size:12px">Active coverages, binders, and internal policy references</span></div><div class="spacer"></div><a class="btn" onclick="registerPolicyModal(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Register Policy</a></div>
       <div class="card-body"><div class="toolbar" style="margin:0">
         <input id="epq" placeholder="Search by policy #, policy ref, line, underwriter" style="flex:1;min-width:240px" value="${entTabF.q}" oninput="entTabF.q=this.value;_entPolRender()">
         <select id="epl" onchange="entTabF.line=this.value;shell()">${o('','All Lines',entTabF.line)}${PORTFOLIO_LINES.map(l=>o(l,l,entTabF.line)).join('')}</select>
@@ -1524,7 +1541,7 @@ function viewEntityDetail(){
       const okS=!entTabF.status||x.status===entTabF.status||(entTabF.status==='pending'&&x.status==='pending_client');
       const okT=!entTabF.type||etype(x)===entTabF.type;
       return okQ&&okS&&okT; });
-    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements &amp; Changes<br><span class="muted" style="font-weight:400;font-size:12px">Asset additions, sum insured limit adjustments, and wording modifications</span></div><div class="spacer"></div><a class="btn" onclick="lobScope=null;openForm(null)">+ New Endorsement</a></div>
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements &amp; Changes<br><span class="muted" style="font-weight:400;font-size:12px">Asset additions, sum insured limit adjustments, and wording modifications</span></div><div class="spacer"></div><a class="btn" onclick="lobScope=null;openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Endorsement</a></div>
       <div class="card-body"><div class="toolbar" style="margin:0">
         <input id="eeq" placeholder="Search by endorsement #, policy #, type, or line of business" style="flex:1;min-width:240px" value="${escAttr(entTabF.q)}" oninput="_entTabSearch('eeq',this.value)">
         <select onchange="entTabF.status=this.value;viewEntityDetail()"><option value="">All Statuses</option>${ENDSTATUS_OPTIONS.map(([v,l])=>`<option value="${v}" ${entTabF.status===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -1541,7 +1558,7 @@ function viewEntityDetail(){
       const okL=!entTabF.line||cline(c)===entTabF.line||cline(c).toLowerCase().includes(entTabF.line.toLowerCase());
       const okS=!entTabF.status||(CLAIM_SLABEL[c.status]||c.status)===entTabF.status;
       return okQ&&okL&&okS; });
-    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Claims History<br><span class="muted" style="font-weight:400;font-size:12px">Claims, loss notifications, claim reserves, and settlements</span></div><div class="spacer"></div><a class="btn" onclick="openClaim(null)">+ Register Claim</a></div>
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Claims History<br><span class="muted" style="font-weight:400;font-size:12px">Claims, loss notifications, claim reserves, and settlements</span></div><div class="spacer"></div><a class="btn" onclick="openClaim(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Register Claim</a></div>
       <div class="card-body"><div class="toolbar" style="margin:0">
         <input id="ecq" placeholder="Search by claim #, policy #, line of business, or details" style="flex:1;min-width:240px" value="${escAttr(entTabF.q)}" oninput="_entTabSearch('ecq',this.value)">
         <select onchange="entTabF.line=this.value;viewEntityDetail()"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${escAttr(l)}" ${entTabF.line===l?'selected':''}>${l}</option>`).join('')}</select>
@@ -1561,7 +1578,7 @@ function viewEntityDetail(){
         ${edocs.filter(d=>!d.folder_id).map(dr).join('')}</tbody></table></div>`
       :`<div class="card-body"><div style="border:2px dashed var(--border);border-radius:10px;padding:48px;text-align:center"><div style="font-size:26px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg></div><div style="font-weight:600;margin-top:6px">No Linked Documents Yet</div><div class="muted" style="font-size:12px;margin-top:4px">Drag and drop a file directly here, or click <strong>Upload Document</strong> to store a file and link it to this record.</div></div></div>`}</div>`;
   } else {
-    body=`<div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg> Complaints<div class="spacer"></div><a class="btn" onclick="newComplaintModal(null)">+ New Complaint</a></div>
+    body=`<div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg> Complaints<div class="spacer"></div><a class="btn" onclick="newComplaintModal(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Complaint</a></div>
       <div class="card-body"><div style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center"><div style="font-size:26px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg></div><div style="font-weight:600;margin-top:6px">No Complaints Linked</div><div class="muted" style="font-size:12px;margin-top:4px">No complaints have been registered for ${e.entity_code}.</div></div></div></div>`;
   }
   const tabs=[['overview','Overview'],['policies','Policies'],['endorsements','Endorsements'],['claims','Claims'],['documents','Documents'],['complaints','Complaints']];
@@ -1571,8 +1588,8 @@ function viewEntityDetail(){
         <p class="muted" style="margin:4px 0 0;font-size:13px">${e.entity_code} • ${e.registration_type||'Corporate'} • ${e.country||'—'}</p></div>
       <div class="spacer"></div><a class="btn secondary" onclick="go('entities')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back to Entities</a>
       <a class="btn secondary" title="More" onclick="entMenu(${e.id},event)" style="padding:7px 11px;font-size:18px;line-height:1">⋮</a></div></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${k===entViewTab?'active':''}" onclick="setEntViewTab('${k}')">${l}</div>`).join('')}</div>
-    ${body}`;
+    <div class="tabs ent-view-tabs">${tabs.map(([k,l])=>`<div class="tab ${k===entViewTab?'active':''}" onclick="setEntViewTab('${k}')">${l}</div>`).join('')}</div>
+    <div class="${entViewTab==='overview'?'':'ent-view-body'}">${body}</div>`;
 }
 // ----- Edit Account pop-up (entity stage + billing account code) -----
 function openAccountModal(id){
@@ -2037,7 +2054,7 @@ function viewPortfolio(){
     <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
       <div><h2 style="margin:0 0 3px;font-size:21px">Policies Portfolio</h2>
         <p class="muted" style="margin:0">Active in-force insurance covers, renewal schedules, and underwriter binders</p></div>
-      <div class="spacer"></div><a class="btn" onclick="editPolicy(null)">+ Register Policy</a>
+      <div class="spacer"></div><a class="btn" onclick="editPolicy(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Register Policy</a>
       <a class="btn secondary" title="More" onclick="portMenu(event)" style="padding:7px 11px;font-size:18px;line-height:1">⋮</a></div></div>
     <div class="toolbar">
       <input id="pq" placeholder="Search by policy #, ref, entity…" style="width:300px" value="${escAttr(portFilter.q)}">
@@ -2425,7 +2442,7 @@ function viewPolicy(){
   } else if(polTab==='members'){
     const cols='<tr><th>Employee ID</th><th>Full Name</th><th>Relation</th><th>Date of Birth</th><th>Emirates ID / UID</th><th>Category</th><th>Source</th><th>Status</th><th>Documents</th></tr>';
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Insured Members Census<br><span class="muted" style="font-weight:400;font-size:12px">Medical members across ${P.policy_number} and endorsements, grouped by employee.</span></div>
-      <div class="spacer"></div><a class="btn" onclick="openMemberForm(${P.id})">+ Add Member</a>
+      <div class="spacer"></div><a class="btn" onclick="openMemberForm(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Member</a>
       <a class="btn secondary" title="More" onclick="memMenu(${P.id},event)" style="padding:7px 11px;font-size:18px;line-height:1">⋮</a></div>
       <div class="card-body">
         <div class="toolbar" style="margin-bottom:0">
@@ -2449,7 +2466,7 @@ function viewPolicy(){
       <div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Installment Schedule (${inst.length})<br><span class="muted" style="font-weight:400;font-size:12px">Payment due dates, premium warranty deadlines (PPW), and installment amounts for ${P.policy_number}</span></div></div><div class="card-body" style="padding:0"><table><thead><tr><th>Installment #</th><th>PPW Date</th><th>Date</th><th class="right">Amount</th></tr></thead>
       <tbody>${inst.length?inst.map(i=>`<tr><td>Installment ${i.installment_no}</td><td>${fmt(i.ppw_date)||'—'}</td><td>${fmt(i.due_date)||'—'}</td><td class="right">${money(i.amount,i.currency)}</td></tr>`).join('')+`<tr style="font-weight:700"><td colspan="3" class="right">TOTAL PREMIUM</td><td class="right">${money(instTotal,instCur)}</td></tr>`:'<tr><td colspan="4" class="muted" style="padding:18px">No installments.</td></tr>'}</tbody></table></div></div>`;
   } else if(polTab==='endorsements'){
-    body=`<div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements<div class="spacer"></div><a class="btn sm secondary" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Logic</a><a class="btn" onclick="lobScope=null; openForm(null)">+ Issue Endorsement</a></div><div class="card-body">${grid(
+    body=`<div class="card" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements<div class="spacer"></div><a class="btn sm secondary" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Logic</a><a class="btn" onclick="lobScope=null; openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Issue Endorsement</a></div><div class="card-body">${grid(
       kv('Invoice Frequency',dash(P.end_invoice_frequency))+kv('Invoice Case',dash(P.end_invoice_case))+kv('Refund Calculation',dash(P.end_refund_calc))+kv('Additional Clause',dash(P.end_additional_clause)))}</div></div>
       <div class="card"><div class="card-body"><div class="toolbar" style="margin:0">
         <input placeholder="Search by endorsement #, type, or description…" style="flex:1;min-width:240px">
@@ -2457,7 +2474,7 @@ function viewPolicy(){
       <div class="card-body" style="padding:0;border-top:1px solid var(--border)"><table><thead><tr><th>Endorsement #</th><th>Effective Date</th><th>Type</th><th>Description</th><th>Status</th><th class="right">Action</th></tr></thead>
       <tbody>${ends.length?ends.map(e=>`<tr><td><a onclick="openForm(${e.id})">${e.endorsement_number}</a></td><td>${fmt(e.effective_date)}</td><td>${typeName(e.type_id)}</td><td>${dash(e.description)}</td><td>${badge(e.status)}</td><td class="right"><a class="btn sm secondary" onclick="openForm(${e.id})">View</a></td></tr>`).join(''):'<tr><td colspan="6" class="muted" style="padding:28px;text-align:center">No endorsements recorded for this policy.</td></tr>'}</tbody></table></div></div>`;
   } else if(polTab==='claims'){
-    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Policy Claims<br><span class="muted" style="font-weight:400;font-size:12px">Claims and loss notifications recorded under ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="openClaim(null)">+ Register Claim Request</a></div>
+    body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Policy Claims<br><span class="muted" style="font-weight:400;font-size:12px">Claims and loss notifications recorded under ${P.policy_number}</span></div><div class="spacer"></div><a class="btn" onclick="openClaim(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Register Claim Request</a></div>
       <div class="card-body" style="padding:0"><table><thead><tr><th>Claim Request #</th><th>Incident Date</th><th>Reported Date</th><th>Request Details</th><th>Status</th><th class="right">Action</th></tr></thead>
       <tbody>${claims.length?claims.map(c=>`<tr><td><a onclick="openClaim(${c.id})">${c.claim_number}</a></td><td>${fmt(c.date_of_loss)}</td><td>${fmt(c.reported_date)}</td><td>${dash(c.claim_type)}</td><td><span class="badge ${claimBadge(c.status)}">${c.status}</span></td><td class="right"><a class="btn sm secondary" onclick="openClaim(${c.id})">View</a></td></tr>`).join('')
         :'<tr><td colspan="6" style="padding:40px;text-align:center"><div style="font-size:26px;color:var(--success,#1a9e5f)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><div style="font-weight:600;margin-top:6px">No Claims</div><div class="muted" style="font-size:12px;margin-top:4px">No claims recorded for '+P.policy_number+'.</div></td></tr>'}</tbody></table></div></div>`;
@@ -2471,7 +2488,7 @@ function viewPolicy(){
         return `<table><thead><tr><th>Document</th><th>Type</th><th>Size</th><th>Uploaded By</th><th>Date</th><th></th></tr></thead><tbody>${fblocks}${root.map(dr).join('')}</tbody></table>`;})()}</div></div>`;
   } else if(polTab==='complaints'){
     body=`<div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg> Complaints Summary<br><span class="muted" style="font-weight:400;font-size:12px">Client complaints associated with this policy and its servicing</span></div>
-      <div class="spacer"></div><a class="btn" onclick="registerComplaint(${P.id})">+ New Complaint</a></div>
+      <div class="spacer"></div><a class="btn" onclick="registerComplaint(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New Complaint</a></div>
       <div class="card-body">${comps.length?`<table><thead><tr><th>Reference</th><th>Subject</th><th>Raised</th><th>Status</th></tr></thead><tbody>
         ${comps.map(c=>`<tr><td><strong>${c.ref}</strong></td><td>${dash(c.subject)}</td><td>${fmt(c.raised_at)||'—'}</td><td><span class="badge ${c.status==='Resolved'?'approved':'pending'}">${c.status}</span></td></tr>`).join('')}</tbody></table>`
         :`<div style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center"><div style="font-size:26px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg></div><div style="font-weight:600;margin-top:6px">No Complaints Linked</div><div class="muted" style="font-size:12px;margin-top:4px">No complaints have been registered against policy ${P.policy_number}.</div></div>`}</div></div>`;
@@ -2613,7 +2630,7 @@ function viewClaims(){
     <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
       <div><h2 style="margin:0 0 3px;font-size:20px"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Claim Requests${ALL?'':': '+L}</h2>
         <p class="muted" style="margin:0">${ALL?'Medical &amp; commercial claim requests, loss notifications, reserves, and settlement tracking':'Claim requests linked through '+L+' lines of business and policies'}</p></div>
-      <div class="spacer"></div><a class="btn" onclick="claimLob='${ALL?'':claimListLob}'; openClaimForm(null)">+ Register Claim Request</a></div></div>
+      <div class="spacer"></div><a class="btn" onclick="claimLob='${ALL?'':claimListLob}'; openClaimForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Register Claim Request</a></div></div>
     <div class="toolbar">
       <input id="cq" placeholder="Search by request #, policy #, entity, claimant, or details" style="flex:1;min-width:240px" value="${escAttr(claimFilter.q)}">
       <select id="cln"><option value="">All Lines</option>${PORTFOLIO_LINES.map(l=>`<option value="${l}" ${claimFilter.line===l?'selected':''}>${l}</option>`).join('')}</select>
@@ -2899,7 +2916,7 @@ function viewPolicies(){
   $('#pt').textContent='Policies';
   $('#pc').innerHTML=`
     <div class="toolbar"><input id="pq" placeholder="Search policy number or insured…" style="width:300px"><button class="btn secondary" onclick="filterPol()">Search</button>
-      <div class="spacer"></div><a class="btn secondary" onclick="go('portfolio')">Portfolio</a><a class="btn" onclick="editPolicy(null)">+ Add policy</a></div>
+      <div class="spacer"></div><a class="btn secondary" onclick="go('portfolio')">Portfolio</a><a class="btn" onclick="editPolicy(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add policy</a></div>
     <div class="card"><div class="card-body" style="padding:0"><table><thead><tr>
       <th>Policy No.</th><th>Insured</th><th>Product</th><th>Insurer</th><th>Period</th><th>Status</th><th class="right">Premium</th>
     </tr></thead><tbody id="pb"></tbody></table></div></div>`;
