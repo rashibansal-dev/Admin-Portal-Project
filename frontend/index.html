@@ -269,6 +269,21 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .lnk-btn:hover{text-decoration:underline}
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3d4a5c;color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 .pol-ov .card > .card-head{border-bottom:0}
+.ent-card .ent-body.ne-body{padding:18px 22px 10px;min-height:0}
+.ent-card .ent-body.ne-body label{font-size:12px;margin-bottom:6px}
+.ent-card .ent-body.ne-body .field{margin-bottom:12px}
+.ne-pol{display:flex;align-items:center;height:32px;border:1px solid #d9dfe7;border-radius:6px;background:#fff}
+.ne-pol:focus-within{border-color:var(--brand)}
+.ne-pol-ic{display:grid;place-items:center;padding:0 4px 0 10px;color:#6b7a90}
+.ne-pol-ic .ic{width:14px;height:14px}
+.ent-card .ent-body.pol-form .ne-pol input:not([type=checkbox]){border:0;height:30px;padding:0 6px;flex:1;box-shadow:none}
+.ne-sel{font-size:11.5px;font-weight:700;color:var(--heading);padding:0 10px;cursor:pointer;white-space:nowrap}
+.ne-list{position:absolute;left:0;right:0;top:100%;margin-top:3px;z-index:5;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 24px rgba(16,30,55,.16);max-height:230px;overflow:auto}
+.ne-list a{display:block;padding:8px 12px;font-size:12.5px;cursor:pointer;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border-soft)}
+.ne-list a:hover{background:#f3f6fa}
+.ne-box{border:1px solid var(--border);border-radius:8px;background:#f8fafc;padding:12px 12px 12px;margin:2px 0 14px}
+.ent-card .ent-body.ne-body .ne-box .rk-sec label,.ent-card .ent-body.ne-body .ne-box .pf-grid.c3 label{font-size:11px}
+.ent-card .ent-body.pol-form textarea{width:100%;font-size:13px;padding:9px 12px;border-radius:6px;border-color:#d9dfe7;resize:vertical}
 .tab-count{background:#4a5568}
 .tab.active .tab-count{background:#0f2a5a}
 .row-dots{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--border);border-radius:6px;color:#4b5a6e;cursor:pointer;background:#fff}
@@ -957,7 +972,7 @@ function resetToolbar(btn){ const tb=btn.closest('.toolbar'); if(!tb) return;
   tb.querySelectorAll('input').forEach(i=>{ i.value=''; i.dispatchEvent(new Event('input',{bubbles:true})); });
   tb.querySelectorAll('select').forEach(s=>{ s.selectedIndex=0; s.dispatchEvent(new Event('change',{bubbles:true})); }); }
 
-function openForm(id){ formId=id; nav='form'; shell(); }
+function openForm(id,pid){ if(id==null){ newEndModal(pid); return; } formId=id; nav='form'; shell(); }
 let endViewId=null, endViewTab='overview';
 function openEndView(id){ endViewId=id; endViewTab='overview'; nav='end-view'; shell(); }
 function viewEndView(){
@@ -1280,6 +1295,91 @@ function saveEndUpload(){ const n=(document.getElementById('eudn')||{}).value; c
 function delEndFolder(id){ ENDFOLDERS=ENDFOLDERS.filter(f=>f.id!==id); DOCS=DOCS.map(d=>d.folder_id===id?{...d,folder_id:null}:d); shell(); }
 function delEndDoc(id){ DOCS=DOCS.filter(d=>d.id!==id); shell(); }
 
+// ----- Issue New Endorsement pop-up -----
+let neList=[];
+function newEndModal(pid){
+  neList=((lobScope&&!pid)?POLICIES.filter(p=>p.line_of_business===lobScope):POLICIES).slice();
+  if(nav==='entity-view'&&!pid){ const own=neList.filter(p=>p.entity_id===entViewId); if(own.length) neList=own; }
+  const SUBT=['Addition','Deletion','Addition of Asset','Member Addition','Member Deletion','Sum Insured Increase','Limit Increase','Wording Change','Premium Adjustment','Cancellation'];
+  const o=(a,v,ph)=>(ph?`<option value="">${ph}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+  const today=new Date().toISOString().slice(0,10);
+  const ccy=['USD','AED','GBP','EUR','SAR'];
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">Issue New Endorsement</div><div class="ent-sub">Link to a parent policy to pull cover details and define endorsement financial terms</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="card-body ent-body pol-form ne-body">
+      <div class="pf-grid c3">
+        <div class="field" style="grid-column:span 2;position:relative"><label>Linked Policy <span style="color:var(--danger)">*</span></label>
+          <div class="ne-pol"><span class="ne-pol-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="ne-polq" autocomplete="off" placeholder="Click to search and select a policy (Required)..." onfocus="nePolList(true)" oninput="document.getElementById('ne-pid').value='';nePolList(true)"><a class="ne-sel" onmousedown="event.preventDefault()" onclick="nePolList()">Select</a></div>
+          <input type="hidden" id="ne-pid"><div class="ne-list hidden" id="ne-list"></div></div>
+        <div class="field"><label>Insurer Ref Number</label><input id="ne-ref" placeholder="Enter insurer reference #"></div>
+        <div class="field"><label>Endorsement Sub Type <span style="color:var(--danger)">*</span></label><select id="ne-sub">${o(SUBT,'Addition of Asset')}</select></div>
+        <div class="field"><label>Endorsement Type <span style="color:var(--danger)">*</span></label><select id="ne-cls">${o(['Financial','Non-Financial'],'Financial')}</select></div>
+        <div class="field"><label>Endorsement Handler</label><select id="ne-han">${o(svcPeople(),'','Select endorsement handler')}</select></div>
+        <div class="field"><label>Date of Insurer Notification</label><input id="ne-not" type="date"></div>
+        <div class="field"><label>Date of Insurer Confirmation</label><input id="ne-con" type="date"></div>
+        <div class="field"><label>Card Status</label><select id="ne-card">${o(['Pending','Issued','Active','Cancelled'],'','Select card status')}</select></div>
+        <div class="field"><label>Endorsement Inception Date <span style="color:var(--danger)">*</span></label><input id="ne-inc" type="date" value="${today}"></div>
+        <div class="field"><label>Endorsement Expiry Date</label><input id="ne-exp" type="date"></div>
+        <div class="field"><label>Endorsement Currency</label><select id="ne-ccy" onchange="neCcy(this.value)">${o(ccy,'USD')}</select></div>
+      </div>
+      <div class="ne-box">
+        <div class="pf-grid c2">
+          <div class="field"><label>Premium Taxable</label><div class="rk-pre"><select class="rk-cur ne-cur" onchange="neCcy(this.value)">${o(ccy,'USD')}</select><input id="ne-tax" type="number" min="0" step="any" placeholder="0" oninput="neCalc()"></div></div>
+          <div class="field"><label>Payable Amount</label><div class="rk-pre"><select class="rk-cur ne-cur" onchange="neCcy(this.value)">${o(ccy,'USD')}</select><input id="ne-pay" type="number" min="0" step="any" value="0" style="font-weight:700" oninput="this.dataset.manual=1"></div></div>
+        </div>
+        <div class="rk-sec rk-line">BROKERAGE</div>
+        <div class="pf-grid c3">
+          <div class="field"><label>Type</label><select id="ne-bt" onchange="neCalc()">${o(['Rate','Flat'],'Rate')}</select></div>
+          <div class="field"><label>Rate (%)</label><input id="ne-br" type="number" min="0" step="any" value="10" oninput="neCalc()"></div>
+          <div class="field"><label>Amount</label><div class="rk-pre"><span class="pf-cur" id="ne-bcur">USD</span><input id="ne-ba" type="number" min="0" step="any" value="0" oninput="this.dataset.manual=1"></div></div>
+        </div>
+        <div class="field" style="margin-bottom:0"><input id="ne-brem" placeholder="Brokerage remarks"></div>
+      </div>
+      <div class="field"><label>Summary</label><textarea id="ne-sum" rows="3" placeholder="Enter endorsement summary, asset/limit change, wording modification, or leave blank for None..."></textarea></div>
+      <div id="ne-err" class="hidden" style="color:var(--danger);font-size:12.5px;margin-top:-4px"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveNewEnd()">Create Endorsement</button>
+    </div>`;
+  const ov=_ov(html,700); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card','ne-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  ov.addEventListener('mousedown',ev=>{ if(!ev.target.closest('.ne-pol')&&!ev.target.closest('#ne-list')){ const l=document.getElementById('ne-list'); if(l) l.classList.add('hidden'); } });
+  if(pid) nePickPolicy(pid);
+}
+function nePolList(open){ const l=document.getElementById('ne-list'); if(!l) return; if(!open&&!l.classList.contains('hidden')){ l.classList.add('hidden'); return; }
+  const q=(document.getElementById('ne-polq').value||'').toLowerCase().trim();
+  const rows=neList.filter(p=>!q||[p.policy_number,p.policy_ref,p.product,p.insurer,p.insured_name].join(' ').toLowerCase().includes(q)).slice(0,60);
+  l.innerHTML=rows.length?rows.map(p=>`<a onmousedown="event.preventDefault()" onclick="nePickPolicy(${p.id})"><strong>${p.policy_number}</strong> <span class="muted">— ${p.product||''} (${p.insurer||''})</span><div class="muted" style="font-size:11px">${p.insured_name||''}</div></a>`).join(''):'<div class="muted" style="padding:10px 12px;font-size:12px">No policies match.</div>';
+  l.classList.remove('hidden'); }
+function nePickPolicy(id){ const p=POLICIES.find(x=>x.id===id); if(!p) return;
+  document.getElementById('ne-pid').value=id; document.getElementById('ne-polq').value=`${p.policy_number} — ${p.product||''} (${p.insurer||''})`;
+  const l=document.getElementById('ne-list'); if(l) l.classList.add('hidden');
+  const exp=document.getElementById('ne-exp'); if(exp&&!exp.value&&p.expiry_date) exp.value=String(p.expiry_date).slice(0,10);
+  if(p.currency) neCcy(p.currency); }
+function neCcy(c){ const s=document.getElementById('ne-ccy'); if(s) s.value=c; document.querySelectorAll('.ne-cur').forEach(x=>x.value=c); const b=document.getElementById('ne-bcur'); if(b) b.textContent=c; }
+function neCalc(){ const n=id=>Number((document.getElementById(id)||{}).value||0); const tax=n('ne-tax');
+  const pay=document.getElementById('ne-pay'); if(pay&&!pay.dataset.manual) pay.value=Math.round(tax*1.05*100)/100;
+  const rateMode=(document.getElementById('ne-bt')||{}).value==='Rate'; const br=document.getElementById('ne-br'); if(br) br.disabled=!rateMode;
+  const ba=document.getElementById('ne-ba'); if(ba&&rateMode&&!ba.dataset.manual) ba.value=Math.round(tax*n('ne-br'))/100; }
+function saveNewEnd(){ const g=id=>((document.getElementById(id)||{}).value||'').trim(); const err=document.getElementById('ne-err');
+  const fail=m=>{ err.textContent=m; err.classList.remove('hidden'); };
+  const pid=+g('ne-pid'); if(!pid) return fail('Select the linked policy.');
+  const inc=g('ne-inc'); if(!inc) return fail('Endorsement Inception Date is required.');
+  if(!g('ne-sub')||!g('ne-cls')) return fail('Endorsement Sub Type and Type are required.');
+  const tax=+(g('ne-tax')||0), pay=+(g('ne-pay')||0);
+  const meta={sub_type:g('ne-sub'),endorsement_class:g('ne-cls'),handler:g('ne-han'),insurer_notification_date:g('ne-not')||null,insurer_confirmation_date:g('ne-con')||null,
+    insurer_ref:g('ne-ref'),card_status:g('ne-card'),inception_date:inc,expiry_date:g('ne-exp')||null,currency:g('ne-ccy')||'USD',
+    premium_taxable:tax,vat:Math.round((pay-tax)*100)/100,payable_amount:pay,
+    brokerage_type:g('ne-bt'),brokerage_rate:g('ne-bt')==='Rate'?+(g('ne-br')||0):null,brokerage_amount:+(g('ne-ba')||0),brokerage_vat_type:'5%',brokerage_remarks:g('ne-brem'),
+    insurer_invoice_no:'',brokerage_tax_invoice:'',summary:g('ne-sum'),members_count:0,
+    created_by:(SESSION&&SESSION.full_name)||'',created_date:new Date().toISOString().slice(0,10)};
+  const data={policy_id:pid,type_id:TYPES[0].id,effective_date:inc,premium_adjustment:pay,reason:meta.sub_type,description:meta.summary||meta.sub_type,meta};
+  seq++; const nid=seq; ENDS.push({id:nid,endorsement_number:nextEndNo(pid),status:'open',...data});
+  closeOv(); shell(); }
 function viewForm(){
   const polList = (!formId && lobScope) ? POLICIES.filter(p=>p.line_of_business===lobScope) : POLICIES;
   const e = formId ? ENDS.find(x=>x.id===formId) : {policy_id:(polList[0]||POLICIES[0]).id,effective_date:'',status:null,meta:{}};
@@ -2684,7 +2784,7 @@ function viewPolicy(){
       <div class="card"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Installment Schedule (${inst.length})<br><span class="muted" style="font-weight:400;font-size:12px">Payment due dates, premium warranty deadlines (PPW), and installment amounts for ${P.policy_number}</span></div></div><div class="card-body" style="padding:0"><table><thead><tr><th>Installment #</th><th>PPW Date</th><th>Date</th><th class="right">Amount</th></tr></thead>
       <tbody>${inst.length?inst.map(i=>`<tr><td style="font-weight:600;color:var(--heading)">Installment ${i.installment_no}</td><td>${dmy(i.ppw_date)||'—'}</td><td>${dmy(i.due_date)||'—'}</td><td class="right" style="font-weight:700;color:var(--heading)">${money(i.amount,i.currency)}</td></tr>`).join('')+`<tr class="pol-total"><td colspan="3" class="right">TOTAL PREMIUM</td><td class="right">${money(instTotal,instCur)}</td></tr>`:'<tr><td colspan="4" class="muted" style="padding:28px;text-align:center">No installments scheduled for this policy.</td></tr>'}</tbody></table></div></div>`;
   } else if(polTab==='endorsements'){
-    body=`<div class="card pol-flat" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements<div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Logic</a><a class="btn secondary" style="opacity:.55;cursor:not-allowed" title="Available once endorsements are placed"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg> Reconcile Endorsements</a><a class="btn" onclick="lobScope=null; openForm(null)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Issue Endorsement</a></div><div class="card-body">${grid(
+    body=`<div class="card pol-flat" style="margin-bottom:16px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg> Policy Endorsements<div class="spacer"></div><a class="lnk-btn" onclick="editPolicy(${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit Logic</a><a class="btn secondary" style="opacity:.55;cursor:not-allowed" title="Available once endorsements are placed"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg> Reconcile Endorsements</a><a class="btn" onclick="lobScope=null; openForm(null,${P.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Issue Endorsement</a></div><div class="card-body">${grid(
       kv('Invoice Frequency',dash(P.end_invoice_frequency))+kv('Invoice Case',dash(P.end_invoice_case))+kv('Refund Calculation',dash(P.end_refund_calc))+kv('Additional Clause',dash(P.end_additional_clause)))}</div></div>
       <div class="card"><div class="card-body"><div class="toolbar" style="margin:0">
         <input id="pef-q" placeholder="Search by endorsement #, type, or description…" style="flex:1;min-width:240px" oninput="polEndFilter()">
