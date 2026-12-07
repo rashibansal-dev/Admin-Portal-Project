@@ -871,7 +871,7 @@ function endDocMenu(id,ev){ ev.stopPropagation(); closeEntMenu();
 }
 function previewEndDoc(id){ closeEntMenu(); const d=DOCS.find(x=>x.id===id); if(!d) return;
   const ov=document.createElement('div'); ov.id='place-ov';
-  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);display:grid;place-items:center;z-index:70;padding:24px';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:70;padding:24px';
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); });
   ov.innerHTML=`<div class="card" style="width:720px;max-width:95vw"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg> ${d.file_name}<br><span class="muted" style="font-weight:400;font-size:11px">${d.document_type||'—'} • ${d.size_kb?d.size_kb+' KB':'—'} • DO-26-${String(d.id).padStart(5,'0')}</span></div><div class="spacer"></div><a onclick="document.getElementById('place-ov').remove()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
     <div class="card-body"><div style="border:1px solid var(--border);border-radius:10px;padding:48px;text-align:center;background:#fafbfd">
@@ -882,7 +882,7 @@ function previewEndDoc(id){ closeEntMenu(); const d=DOCS.find(x=>x.id===id); if(
 }
 function editEndDoc(id){ closeEntMenu(); const d=DOCS.find(x=>x.id===id); if(!d) return;
   const ov=document.createElement('div'); ov.id='place-ov';
-  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);display:grid;place-items:center;z-index:70;padding:24px';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:70;padding:24px';
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); });
   const TYPES_D=['Endorsement Slip','Policy Schedule','Invoice','Trade License','Certificate','Final Census','Other'];
   ov.innerHTML=`<div class="card" style="width:640px;max-width:95vw"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Edit Document — DO-26-${String(d.id).padStart(5,'0')}<br><span class="muted" style="font-weight:400;font-size:11px">Update document metadata, visibility settings, or replace the stored file</span></div><div class="spacer"></div><a onclick="document.getElementById('place-ov').remove()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
@@ -901,7 +901,7 @@ function editEndDoc(id){ closeEntMenu(); const d=DOCS.find(x=>x.id===id); if(!d)
 }
 function saveEndDoc(id){ const d=DOCS.find(x=>x.id===id); if(d){ d.document_type=document.getElementById('edt').value; d.file_name=document.getElementById('edn').value; d.expiry_date=document.getElementById('ede').value||d.expiry_date; } const ov=document.getElementById('place-ov'); if(ov) ov.remove(); shell(); }
 function _ov(html,width){ const ov=document.createElement('div'); ov.id='place-ov';
-  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);display:grid;place-items:center;z-index:70;padding:24px';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:70;padding:24px';
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); });
   ov.innerHTML=`<div class="card" style="width:${width||640}px;max-width:95vw;max-height:90vh;overflow:auto">${html}</div>`;
   document.body.appendChild(ov); return ov;
@@ -965,7 +965,7 @@ function memberDetailsPanel(eid,i){
   const E=ENDS.find(x=>x.id===eid); const P=POLICIES.find(p=>p.id===E.policy_id)||{}; const m=(E.meta.removal||[])[i]||{};
   const f=(l,v,gated)=>`<div class="field" style="margin:0 0 12px"><label>${l} ${gated?'<span class="badge draft" style="font-size:9px">GATED</span>':''}</label><input style="width:100%" value="${v||''}" placeholder="—"></div>;`;
   const panel=document.createElement('div'); panel.id='place-ov';
-  panel.style='position:fixed;inset:0;background:rgba(16,30,55,.4);z-index:72;display:flex;justify-content:flex-end';
+  panel.style='position:fixed;inset:0;background:rgba(16,30,55,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:72;display:flex;justify-content:flex-end';
   panel.addEventListener('mousedown',e=>{ if(e.target===panel) panel.remove(); });
   panel.innerHTML=`<div class="card" style="width:560px;max-width:95vw;height:100%;overflow:auto;border-radius:0"><div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Medical Member Details <span class="muted" style="font-size:11px">${m.member_id}</span><br><span class="muted" style="font-weight:400;font-size:11px">Endorsement ${E.endorsement_number} • Policy ${P.policy_number}</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
     <div class="card-body">
@@ -1037,7 +1037,7 @@ function setEndStatus(s){ if(!s) return;
 function placeEndModal(){
   const E=ENDS.find(x=>x.id===endViewId); const mt=E.meta||{};
   const ov=document.createElement('div');
-  ov.id='place-ov'; ov.style='position:fixed;inset:0;background:rgba(16,30,55,.45);display:grid;place-items:center;z-index:50';
+  ov.id='place-ov'; ov.style='position:fixed;inset:0;background:rgba(16,30,55,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50';
   ov.innerHTML=`<div class="card" style="width:460px"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg> Enter Invoices to Place Endorsement</div><div class="card-body">
     <p class="muted" style="margin-top:0">Financial endorsements require both Insurer Invoice No and Brokerage Tax Invoice before placing.</p>
     <div class="field"><label>Insurer Invoice No <span style="color:var(--danger)">*</span></label><input id="pmi" style="width:100%" value="${mt.insurer_invoice_no||''}" placeholder="e.g. INV-ZUR-0001"></div>
@@ -1519,7 +1519,7 @@ function openEntity(id){
   const e=_entPrep();
   const ov=document.createElement('div');
   ov.id='entity-ov';
-  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.45);display:grid;place-items:start center;z-index:60;overflow:auto;padding:28px 16px';
+  ov.style='position:fixed;inset:0;background:rgba(16,30,55,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:start center;z-index:60;overflow:auto;padding:28px 16px';
   ov.innerHTML=`<div style="width:100%;max-width:1245px;margin:auto">${entityFormCard(e)}</div>`;
   ov.addEventListener('mousedown',ev=>{ if(ev.target===ov) closeEntityModal(); });
   document.body.appendChild(ov);
@@ -2335,7 +2335,7 @@ const COND='<span class="badge pending" style="font-size:9px;margin-left:4px">CO
 function openMemberForm(pid){
   memPolicy=pid; const P=POLICIES.find(p=>p.id===pid)||{};
   const panel=document.createElement('div'); panel.id='place-ov';
-  panel.style='position:fixed;inset:0;background:rgba(16,30,55,.4);z-index:72;display:flex;justify-content:flex-end';
+  panel.style='position:fixed;inset:0;background:rgba(16,30,55,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:72;display:flex;justify-content:flex-end';
   panel.addEventListener('mousedown',e=>{ if(e.target===panel) panel.remove(); });
   const sec=(t)=>`<p style="margin:16px 0 10px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted)">${t}</p>`;
   panel.innerHTML=`<div class="card" style="width:620px;max-width:96vw;height:100%;overflow:auto;border-radius:0">
