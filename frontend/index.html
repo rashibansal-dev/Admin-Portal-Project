@@ -51,11 +51,13 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--brand); text-decoration: underline; }
 
 /* ---- Layout -------------------------------------------------------- */
-.app { display: flex; min-height: 100vh; }
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.app-body { display: flex; flex: 1; min-height: 0; }
 .sidebar {
   width: 244px; background: var(--sidebar); color: var(--text);
   display: flex; flex-direction: column; flex-shrink: 0;
-  border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh;
+  border-right: 1px solid var(--border); position: sticky; top: 68px; height: calc(100vh - 68px);
+  transition: width .15s;
 }
 /* brand now lives in the topbar; keep .brand usable if present */
 .sidebar .brand { display: none; }
@@ -75,9 +77,29 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .topbar {
   height: 68px; background: var(--card); border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; gap: 16px; padding: 0 26px; position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 16px; padding: 0 26px 0 0; position: sticky; top: 0; z-index: 5;
 }
 .topbar .brandbar { display: flex; align-items: center; gap: 12px; }
+/* header: Lockton logo cell (same width as the sidebar, divider on its right) + product title */
+.topbar .brandcell { width: 244px; height: 100%; flex-shrink: 0; display: flex; align-items: center; padding: 0 12px; border-right: 1px solid var(--border); cursor: pointer; }
+.topbar .brandcell img { height: 54px; width: auto; display: block; }
+.topbar .product { cursor: pointer; padding-left: 4px; }
+.topbar .product .pname { font-size: 23px; font-weight: 700; color: var(--heading); letter-spacing: -.3px; line-height: 1.1; }
+.topbar .product .ptag { font-size: 10.5px; font-weight: 500; letter-spacing: .3px; color: var(--muted); text-transform: uppercase; margin-top: 1px; }
+/* sidebar search */
+.nav-search { display: flex; align-items: center; gap: 6px; padding: 12px 10px 4px 16px; }
+.nav-search .sbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--muted); cursor: text; }
+.nav-search .sbox:focus-within { border-color: var(--brand-600); box-shadow: 0 0 0 3px rgba(42,102,176,.14); }
+.nav-search .sbox input, .nav-search .sbox input:focus { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; box-shadow: none; outline: none; font-size: 13.5px; }
+.nav-search .sbox input::placeholder { color: #8b97a8; }
+.nav-collapse { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #58677c; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+.nav-collapse:hover { background: #f1f5fa; color: var(--brand); }
+.nav-empty { padding: 10px 14px; color: var(--muted); font-size: 13px; }
+.app.nav-collapsed .sidebar { width: 56px; }
+.app.nav-collapsed .sidebar .sbox, .app.nav-collapsed .sidebar .nav, .app.nav-collapsed .sidebar .foot { display: none; }
+.app.nav-collapsed .nav-search { justify-content: center; padding: 12px 0; }
+.app.nav-collapsed .nav-collapse svg { transform: rotate(180deg); }
+
 .topbar .logo-dot {
   width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--brand), var(--brand-700)); color: #fff; font-weight: 800; font-size: 15px;
@@ -455,35 +477,69 @@ let nav='dashboard', formId=null, listFilter={q:'',status:'',type:'',line:''};
 let navOpen={end:true,claim:true};
 function toggleNav(k){ navOpen[k]=!navOpen[k]; shell(); }
 
+// ----- sidebar navigation: tabs + search ------------------------------
+let navQuery='', navCollapsed=false;
+const NAV_ICON_END='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>';
+const NAV_ICON_CLAIM='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+const NAV_TOP=[['dashboard','Dashboard'],['entities','Entities List'],['portfolio','Policies Portfolio']];
+const NAV_GROUPS=[['end','Endorsements',NAV_ICON_END,'endorsement'],['claim','Claim Requests',NAV_ICON_CLAIM,'claims']];
+const NAV_LOBS=[['people_solutions','People Solutions'],['corporate_risk','Corporate Risks'],['motor','Motor']];
+function navActiveKey(){
+  let k = nav;
+  if(['entity-form','entity-import','entity-view'].includes(nav)) k='entities';
+  if(['policy-form','policy-view','member-form'].includes(nav)) k='portfolio';
+  if(['email-import','form','end-view'].includes(nav)) k='end-'+listLob;
+  if(['claim-form','claim-view'].includes(nav)) k='claim-'+claimListLob;
+  return k;
+}
+// Sidebar links; when a search is entered only the matching tabs are listed.
+function navHtml(activeKey){
+  const toks=navQuery.trim().toLowerCase().split(/\s+/).filter(Boolean), q=toks.length>0;
+  const hit=(...t)=>{ const h=t.join(' ').toLowerCase(); return toks.every(x=>h.includes(x)); };
+  const a=(k,l)=>`<a class="${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
+  const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
+  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:8px" onclick="navGo('${navk}')"><span>${icon}</span><span style="flex:1">${l}</span><span onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
+  let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l])=>a(k,l)).join('');
+  NAV_GROUPS.forEach(([key,l,icon,kw])=>{
+    const active=activeKey.indexOf(key+'-')===0, groupHit=!q||hit(l,kw);
+    const subs=NAV_LOBS.filter(([k,sl])=>groupHit||hit(sl,l,kw));
+    if(q && !groupHit && !subs.length) return;
+    const open=q?true:(navOpen[key]||active);
+    html+=grp(key,key+'-all',icon,l,open,active);
+    if(open) html+=subs.map(([k,sl])=>sub(key+'-'+k,sl)).join('');
+  });
+  return html||'<div class="nav-empty">No matching tabs</div>';
+}
+function navGo(k){ navQuery=''; go(k); }
+function navSearch(v){ navQuery=v; const el=document.querySelector('.sidebar .nav'); if(el) el.innerHTML=navHtml(navActiveKey()); }
+function navSearchKey(ev){
+  if(ev.key==='Enter'){ ev.preventDefault(); const first=document.querySelector('.sidebar .nav a'); if(first) first.click(); }
+  else if(ev.key==='Escape'){ ev.target.value=''; navSearch(''); }
+}
+function toggleSidebar(){ navCollapsed=!navCollapsed; const app=document.querySelector('.app'); if(app) app.classList.toggle('nav-collapsed',navCollapsed); }
+
 function shell(){
   const ini = SESSION.full_name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
-  let activeKey = nav;
-  if(['entity-form','entity-import','entity-view'].includes(nav)) activeKey='entities';
-  if(['policy-form','policy-view','member-form'].includes(nav)) activeKey='portfolio';
-  if(['email-import','form','end-view'].includes(nav)) activeKey='end-'+listLob;
-  if(['claim-form','claim-view'].includes(nav)) activeKey='claim-'+claimListLob;
-  const a=(k,l)=>`<a class="${k===activeKey?'active':''}" onclick="go('${k}')">${l}</a>`;
-  const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="go('${k}')">${l}</a>`;
-  const endActive=activeKey.indexOf('end-')===0, claimActive=activeKey.indexOf('claim-')===0;
-  const endOpen=navOpen.end||endActive, claimOpen=navOpen.claim||claimActive;
-  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:8px" onclick="go('${navk}')"><span>${icon}</span><span style="flex:1">${l}</span><span onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
-  const links=`${a('dashboard','Dashboard')}${a('entities','Entities List')}${a('portfolio','Policies Portfolio')}
-    ${grp('end','end-all','<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>','Endorsements',endOpen,endActive)}
-    ${endOpen?`${sub('end-people_solutions','People Solutions')}${sub('end-corporate_risk','Corporate Risks')}${sub('end-motor','Motor')}`:''}
-    ${grp('claim','claim-all','<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>','Claim Requests',claimOpen,claimActive)}
-    ${claimOpen?`${sub('claim-people_solutions','People Solutions')}${sub('claim-corporate_risk','Corporate Risks')}${sub('claim-motor','Motor')}`:''}`;
+  const activeKey = navActiveKey();
   const roleTeam = SESSION.role==='approver'?'Approver Team':(SESSION.role==='admin'?'Admin Team':'Data Operator Team');
-  $('#root').innerHTML=`<div class="app">
-    <aside class="sidebar">
-      <nav class="nav">${links}</nav>
-      <div class="foot">Signed in as<br><strong>${SESSION.full_name}</strong><br><span class="muted">${SESSION.role}</span></div></aside>
-    <div class="main"><div class="topbar">
-      <div class="brandbar"><img src="img/lockton-logo.png" alt="Lockton" style="height:38px;width:auto;display:block;padding-right:14px;margin-right:2px;border-right:1px solid var(--border)"><div class="product"><div class="pname">Lockton Admin Portal</div><div class="ptag">Digital Platform</div></div></div>
-      <div class="page-title" id="pt"></div><div class="spacer"></div>
+  $('#root').innerHTML=`<div class="app${navCollapsed?' nav-collapsed':''}">
+    <header class="topbar">
+      <div class="brandcell" onclick="go('entities')" title="Go to Entities List"><img src="img/lockton-logo.png" alt="Lockton"></div>
+      <div class="product" onclick="go('entities')" title="Go to Entities List"><div class="pname">Pulse v.3.0</div><div class="ptag">Digital Platform</div></div>
+      <div class="page-title" id="pt" hidden></div><div class="spacer"></div>
       <div class="user"><span class="bell ${ALERTS.some(a=>a.unread)?'has-unread':''}" title="Broker Alerts" onclick="toggleAlerts(event)" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9z"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
         <div class="userchip" onclick="toggleUserMenu(event)" style="cursor:pointer"><div class="avatar">${ini}</div><div><div class="u-name">${SESSION.full_name}</div><div class="u-role">${roleTeam}</div></div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--muted);margin-left:2px"><path d="m6 9 6 6 6-6"/></svg></div>
-        <a onclick="logout()" style="margin-left:8px">Logout</a></div></div>
-      <div class="content" id="pc"></div></div></div>`;
+        <a onclick="logout()" style="margin-left:8px">Logout</a></div>
+    </header>
+    <div class="app-body">
+    <aside class="sidebar">
+      <div class="nav-search">
+        <label class="sbox"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="navq" type="text" placeholder="Search..." autocomplete="off" value="${escAttr(navQuery)}" oninput="navSearch(this.value)" onkeydown="navSearchKey(event)" aria-label="Search tabs"></label>
+        <button type="button" class="nav-collapse" onclick="toggleSidebar()" title="Collapse menu" aria-label="Collapse menu"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      </div>
+      <nav class="nav">${navHtml(activeKey)}</nav>
+      <div class="foot">Signed in as<br><strong>${SESSION.full_name}</strong><br><span class="muted">${SESSION.role}</span></div></aside>
+    <div class="main"><div class="content" id="pc"></div></div></div></div>`;
   ({dashboard:viewDashboard,policies:viewPolicies,form:viewForm,approvals:viewApprovals,
     'endorsement-new':()=>{ formId=null; viewForm(); }, 'email-import':viewEmailImport,
     'end-all':()=>{listLob='all';viewList();},
