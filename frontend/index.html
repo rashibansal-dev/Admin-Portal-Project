@@ -1073,6 +1073,7 @@ function viewEndView(){
     ...(ent?ENTITYDOCS.filter(d=>d.entity_id===ent.id):[]).map(d=>{const pids=POLICIES.filter(p=>p.entity_id===ent.id).map(p=>p.id);return {...d,_src:'entity',_rid:ent.id,_links:1+pids.length+ENDS.filter(x=>pids.includes(x.policy_id)).length};})
   ];
   const evInv=POLINVOICES.filter(i=>i.endorsement_id===E.id);
+  if(!['overview','invoices','documents'].includes(endViewTab)) endViewTab='overview';
   if(endViewTab==='overview'){
     const f=(k,v,span)=>`<div class="ev-f"${span?` style="grid-column:span ${span}"`:''}><div class="ev-l">${k}</div><div class="ev-v">${v}</div></div>`;
     const g=(n,c)=>`<div class="ev-g" style="grid-template-columns:repeat(${n},1fr)">${c}</div>`;
@@ -1157,7 +1158,7 @@ function viewEndView(){
       :`<div class="card-body"><div class="pol-empty"><div class="pol-empty-ic"><span class="pol-empty-big"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg></span></div><div class="pol-empty-t">No Linked Documents Yet</div><div class="pol-empty-s">Drag and drop a file directly here, or click <strong>Upload Document</strong> to store a file and link it to this record.</div></div></div>`}</div>`;
   }
   const bn=(n)=>n?` <span class="tab-count">${n}</span>`:'';
-  const evTabs=[['overview','Overview'],...(isMemberEnd?[['members','Members'+bn((mt.removal&&mt.removal.length)||members.length)]]:[]),['invoices','Invoices'+bn(evInv.length)],['documents','Documents'+bn(evDocs.length)]];
+  const evTabs=[['overview','Overview'],['invoices','Invoices'+bn(evInv.length)],['documents','Documents'+bn(evDocs.length)]];
   $('#pc').innerHTML=`
     <div class="card ev-head" style="margin-bottom:16px"><div class="card-body">
       <div style="min-width:0"><div class="ev-title"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg><span>Endorsement: ${E.endorsement_number}</span>${statusBadge(E.status)}</div>
