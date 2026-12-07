@@ -69,7 +69,7 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .nav a:hover { background: #f1f5fa; color: var(--brand); text-decoration: none; }
 .nav a.active { background: var(--brand-light); color: var(--brand); }
 .nav .nav-group { padding: 16px 14px 6px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #9aa7b8; }
-.nav a.nav-sub { padding-left: 30px; font-size: 13.5px; font-weight: 500; color: #58677c; }
+.nav a.nav-sub { padding-left: 42px; font-size: 13.5px; font-weight: 500; color: #58677c; }
 .nav a.nav-sub.active { color: var(--brand); font-weight: 600; }
 .sidebar .foot { padding: 14px 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border-soft); }
 .sidebar .foot strong { color: var(--text); }
@@ -96,6 +96,7 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .nav-collapse { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #3b4a5e; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
 .nav-collapse svg { width: 18px; height: 18px; stroke-width: 2; }
 .nav-collapse:hover { background: #f1f5fa; color: var(--brand); }
+.nav .nav-ic { display: inline-flex; width: 18px; justify-content: center; flex-shrink: 0; }
 .nav-empty { padding: 10px 14px; color: var(--muted); font-size: 13px; }
 .app.nav-collapsed .sidebar { width: 56px; }
 .app.nav-collapsed .sidebar .sbox, .app.nav-collapsed .sidebar .nav, .app.nav-collapsed .sidebar .foot { display: none; }
@@ -481,9 +482,12 @@ function toggleNav(k){ navOpen[k]=!navOpen[k]; shell(); }
 
 // ----- sidebar navigation: tabs + search ------------------------------
 let navQuery='', navCollapsed=false;
-const NAV_ICON_END='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>';
+const NAV_ICON_END='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 7v6M9 17h6"/></svg>';
+const NAV_ICON_DASH='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>';
+const NAV_ICON_ENT='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>';
+const NAV_ICON_POL='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';
 const NAV_ICON_CLAIM='<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
-const NAV_TOP=[['dashboard','Dashboard'],['entities','Entities List'],['portfolio','Policies Portfolio']];
+const NAV_TOP=[['dashboard','Dashboard',NAV_ICON_DASH],['entities','Entities List',NAV_ICON_ENT],['portfolio','Policies Portfolio',NAV_ICON_POL]];
 const NAV_GROUPS=[['end','Endorsements',NAV_ICON_END,'endorsement'],['claim','Claim Requests',NAV_ICON_CLAIM,'claims']];
 const NAV_LOBS=[['people_solutions','People Solutions'],['corporate_risk','Corporate Risks'],['motor','Motor']];
 function navActiveKey(){
@@ -498,10 +502,10 @@ function navActiveKey(){
 function navHtml(activeKey){
   const toks=navQuery.trim().toLowerCase().split(/\s+/).filter(Boolean), q=toks.length>0;
   const hit=(...t)=>{ const h=t.join(' ').toLowerCase(); return toks.every(x=>h.includes(x)); };
-  const a=(k,l)=>`<a class="${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
+  const a=(k,l,icon)=>`<a class="${k===activeKey?'active':''}" onclick="navGo('${k}')"><span class="nav-ic">${icon}</span><span>${l}</span></a>`;
   const sub=(k,l)=>`<a class="nav-sub ${k===activeKey?'active':''}" onclick="navGo('${k}')">${l}</a>`;
-  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:8px" onclick="navGo('${navk}')"><span>${icon}</span><span style="flex:1">${l}</span><span onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
-  let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l])=>a(k,l)).join('');
+  const grp=(key,navk,icon,l,open,active)=>`<a class="${active?'active':''}" style="display:flex;align-items:center;gap:10px" onclick="navGo('${navk}')"><span class="nav-ic">${icon}</span><span style="flex:1">${l}</span><span onclick="event.stopPropagation();toggleNav('${key}')" style="font-size:12px;color:var(--muted);padding:2px 4px">${open?'<svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'›'}</span></a>`;
+  let html=NAV_TOP.filter(([k,l])=>!q||hit(l)).map(([k,l,icon])=>a(k,l,icon)).join('');
   NAV_GROUPS.forEach(([key,l,icon,kw])=>{
     const active=activeKey.indexOf(key+'-')===0, groupHit=!q||hit(l,kw);
     const subs=NAV_LOBS.filter(([k,sl])=>groupHit||hit(sl,l,kw));
