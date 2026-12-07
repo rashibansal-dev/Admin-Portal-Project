@@ -257,13 +257,32 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .ent-body { padding: 24px 26px 8px; min-height: 360px; }
 .ent-card .ent-body .field { margin-bottom: 16px; }
 .ent-card .ent-body label { font-size: 13px; color: var(--text); margin-bottom: 7px; }
-.ent-card .ent-body input:not([type=checkbox]), .ent-card .ent-body select { height: 38px; padding: 0 13px; font-size: 13.5px; border-radius: 6px; border-color: #d9dfe7; }
+.ent-card .ent-body input:not([type=checkbox]):not([type=radio]), .ent-card .ent-body select { height: 38px; padding: 0 13px; font-size: 13.5px; border-radius: 6px; border-color: #d9dfe7; }
 .ent-card .ent-body input::placeholder { color: #8b97a8; }
 .ent-card .ent-body .tab-panel > div[style*="grid-template-columns"] { row-gap: 8px !important; }
 .ent-card .ent-body select { appearance: none; -webkit-appearance: none; padding-right: 34px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6b7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
 .ent-card .ent-foot { margin: 0; padding: 16px 26px; background: #f8fafc; border-top: 1px solid var(--border); }
 .ent-card .ent-foot .btn { height: 38px; padding: 0 16px; font-size: 13.5px; }
 .acct-card { width: 100%; max-width: 482px; }
+/* New Complaint form (shares the entity form look) */
+.cmp-card { width: 820px !important; }
+.cmp-card .cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px; row-gap: 2px; }
+.cmp-card .cmp-grid .span2 { grid-column: span 2; }
+.cmp-card .cmp-grid .span3 { grid-column: 1 / -1; }
+.cmp-card .ent-body { min-height: 0; }
+.cmp-card .req { color: var(--danger); }
+.cmp-card .ent-body label .ic { width: 12px; height: 12px; color: var(--muted); vertical-align: -1px; }
+.cmp-card .cmp-phone { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+.cmp-card .cmp-radios { display: flex; gap: 22px; height: 38px; align-items: center; }
+.cmp-card .cmp-radios label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-weight: 500; cursor: pointer; }
+.cmp-card .cmp-radios input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+.cmp-card .ent-body textarea { padding: 10px 13px; font-size: 13.5px; border-radius: 6px; border-color: #d9dfe7; resize: vertical; }
+.cmp-card .ent-body input:disabled { background: #f4f7fb; }
+.cmp-card .svc-input input { font-weight: 400 !important; height: 38px !important; }
+.cmp-card .cmp-pick input { padding-right: 64px !important; }
+.cmp-card .cmp-pick-tag { position: absolute; right: 12px; font-size: 11px; font-weight: 600; color: var(--heading); pointer-events: none; }
+.cmp-card .cmp-help { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
 .ent-modal-card { display: flex; flex-direction: column; max-height: calc(100vh - 56px); }
 .ent-modal-card .ent-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
 .ent-card .svc-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
@@ -274,12 +293,13 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .svc-table .svc-role { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .2px; color: var(--text); width: 25%; }
 .ent-card .svc-input { position: relative; display: flex; align-items: center; }
 .ent-card .svc-input > .ic { position: absolute; left: 11px; width: 14px; height: 14px; color: #6b7a90; pointer-events: none; }
-.ent-card .ent-body .svc-input input { width: 100%; height: 33px; padding: 0 30px 0 31px; font-size: 13.5px; }
+.ent-card .ent-body .svc-input input:not([type=checkbox]):not([type=radio]) { width: 100%; height: 33px; padding: 0 30px 0 31px; font-size: 13.5px; }
 .ent-card .svc-input input:not(:placeholder-shown) { font-weight: 600; }
 .ent-card .svc-clr { position: absolute; right: 6px; border: 0; background: transparent; color: #6b7a90; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; padding: 0; }
 .ent-card .svc-clr:hover { background: #eef2f7; color: var(--heading); }
 .ent-card .svc-clr .ic { width: 13px; height: 13px; }
 .ent-card .svc-input input:placeholder-shown + .svc-clr { display: none; }
+.ent-card .svc-input input::-webkit-calendar-picker-indicator { display: none !important; }
 .ent-card .ent-body label.ent-check { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 26px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .ent-card .ent-check input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--brand); cursor: pointer; }
 .ent-card .ent-body #epa-q { height: 36px; font-weight: 400; }
@@ -2085,68 +2105,99 @@ const CMP_TABS=['details','party','resolution'];
 function newComplaintModal(pid){
   const P=pid?POLICIES.find(p=>p.id===pid):null; cmpTab='details';
   const today=new Date().toISOString().slice(0,10);
+  const req=' <span class="req">*</span>';
   const sel=(id,opts,v,ph,dis)=>`<select id="${id}" ${dis?'disabled':''} style="width:100%">${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
-  const clients=ENTITIES.filter(e=>e.entity_type==='client');
-  const html=`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg> New Complaint Registration<br><span class="muted" style="font-weight:400;font-size:11px">Log complaint details, link entity or policy, and assign an owner</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
-    <div class="card-body">
-      <div class="tabs" style="margin-bottom:16px">${['details:Complaint Details','party:Complainant & Policy','resolution:Ownership & Resolution'].map(t=>{const[k,l]=t.split(':');return `<div class="tab" id="cmt-${k}" onclick="setCmpTab('${k}')">${l}</div>`;}).join('')}</div>
+  // customer: the policy's entity, or the entity whose page we are on
+  const ent0=P?ENTITIES.find(e=>e.id===P.entity_id):(nav==='entity-view'?ENTITIES.find(e=>e.id===entViewId):null);
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">New Complaint Registration</div><div class="ent-sub">Log complaint details, link entity or policy, and assign an owner</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="tabs ent-tabs">${['details:Complaint Details','party:Complainant & Policy','resolution:Ownership & Resolution'].map(t=>{const[k,l]=t.split(':');return `<div class="tab" id="cmt-${k}" onclick="setCmpTab('${k}')">${l}</div>`;}).join('')}</div>
+    <div class="card-body ent-body">
       <div id="cmp-details" class="cmppanel">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-          <div class="field"><label>Department <span style="color:var(--danger)">*</span></label>${sel('cmdept',['Finance','Operations','Claims','Underwriting','Customer Service'],'',' Select Department ')}</div>
-          <div class="field"><label>Team / Sub-department</label>${sel('cmteam',[],'',' Select Department first ',true)}</div>
-          <div class="field"><label>Complaint Policy Region <span style="color:var(--danger)">*</span></label>${sel('cmreg',['Dubai','Abu Dhabi','Sharjah','Northern Emirates'],'Dubai')}</div>
-          <div class="field"><label>Category <span style="color:var(--danger)">*</span></label>${sel('cmcat',['Finance','Service','Claims','Policy','Billing'],'Finance')}</div>
-          <div class="field"><label>Sub Category <span style="color:var(--danger)">*</span></label>${sel('cmsub',['Excess Charges Without Agreement','Delayed Refund','Incorrect Invoice','Service Delay','Mis-selling'],'Excess Charges Without Agreement')}</div>
-          <div class="field"><label>Source <span style="color:var(--danger)">*</span></label>${sel('cmsrc',['Portal','Email','Phone','Walk-in'],'Portal')}</div>
-          <div class="field"><label>Priority <span style="color:var(--danger)">*</span></label>${sel('cmpri',['Low','Medium','High','Critical'],'Medium')}</div>
-          <div class="field"><label>Repeat Complaint <span style="color:var(--danger)">*</span></label><div style="display:flex;gap:18px;padding-top:8px"><label style="display:flex;align-items:center;gap:6px;margin:0"><input type="radio" name="cmrep" style="width:auto"> Yes</label><label style="display:flex;align-items:center;gap:6px;margin:0"><input type="radio" name="cmrep" checked style="width:auto"> No</label></div></div>
-          <div class="field"><label>Complaint Receipt Date <span style="color:var(--danger)">*</span></label><input id="cmrcpt" type="date" style="width:100%" value="${today}"></div>
+        <div class="cmp-grid">
+          <div class="field"><label>Department${req}</label>${sel('cmdept',['Finance','Operations','Claims','Underwriting','Customer Service'],'','Select Department')}</div>
+          <div class="field"><label>Team / Sub-department</label>${sel('cmteam',[],'','Select Department first',true)}</div>
+          <div class="field"><label>Complaint Policy Region${req}</label>${sel('cmreg',['Dubai','Abu Dhabi','Sharjah','Northern Emirates'],'Dubai')}</div>
+          <div class="field"><label>Category${req}</label>${sel('cmcat',['Finance','Service','Claims','Policy','Billing'],'Finance')}</div>
+          <div class="field"><label>Sub Category${req}</label>${sel('cmsub',['Excess Charges Without Agreement','Delayed Refund','Incorrect Invoice','Service Delay','Mis-selling'],'Excess Charges Without Agreement')}</div>
+          <div class="field"><label>Source${req}</label>${sel('cmsrc',['Portal','Email','Phone','Walk-in'],'Portal')}</div>
+          <div class="field"><label>Priority${req}</label>${sel('cmpri',['Low','Medium','High','Critical'],'Medium')}</div>
+          <div class="field"><label>Repeat Complaint${req}</label><div class="cmp-radios"><label><input type="radio" name="cmrep" value="Yes"> Yes</label><label><input type="radio" name="cmrep" value="No" checked> No</label></div></div>
+          <div class="field"><label>Complaint Receipt Date${req}</label><input id="cmrcpt" type="date" style="width:100%" value="${today}"></div>
           <div class="field"><label>Complaint Acknowledgement Date</label><input id="cmack" type="date" style="width:100%"></div>
           <div class="field"><label>Complaint Escalation Date</label><input id="cmesc" type="date" style="width:100%"></div>
           <div class="field"><label>Complaint Registration Date <svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></label><input style="width:100%" value="${today}" disabled></div>
-          <div class="field"><label>Registered by <svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></label><input style="width:100%" value="Dheeraj S Deshmukh" disabled></div>
-          <div class="field"><label>Root Cause</label>${sel('cmrc',['Process Gap','Human Error','System Issue','Third Party'],'',' Select Root Cause ')}</div>
-          <div class="field"><label>Root Cause Party</label>${sel('cmrcp',['Insurer','TPA','Vendor','Internal'],'',' Select Party ')}</div>
+          <div class="field"><label>Registered by <svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></label><input style="width:100%" value="${escAttr(SESSION?SESSION.full_name:'')}" disabled></div>
+          <div class="field"><label>Root Cause</label>${sel('cmrc',['Process Gap','Human Error','System Issue','Third Party'],'','Select Root Cause')}</div>
+          <div class="field"><label>Root Cause Party</label>${sel('cmrcp',['Insurer','TPA','Vendor','Internal'],'','Select Party')}</div>
+          <div class="field span3"><label>Root Cause Party Name</label><input id="cmrcpn" style="width:100%" placeholder="Enter responsible insurer, TPA, vendor, or internal unit name"></div>
+          <div class="field span3"><label>Complaint Description</label><textarea id="cmdesc" rows="3" style="width:100%" placeholder="Describe the complaint facts, timeline, and client impact…"></textarea></div>
         </div>
-        <div class="field"><label>Root Cause Party Name</label><input id="cmrcpn" style="width:100%" placeholder="Enter responsible insurer, TPA, vendor, or internal unit name"></div>
-        <div class="field"><label>Complaint Description</label><textarea id="cmdesc" rows="3" style="width:100%" placeholder="Describe the complaint facts, timeline, and client impact…"></textarea></div>
       </div>
       <div id="cmp-party" class="cmppanel" style="display:none">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-          <div class="field"><label>Complainant <span style="color:var(--danger)">*</span></label><input id="cmcnm" style="width:100%" placeholder="Enter complainant full name"></div>
-          <div class="field"><label>Complaint against <span style="color:var(--danger)">*</span></label>${sel('cmagainst',['Insurer','TPA','Broker','Internal Team','Vendor'],'',' Select ')}</div>
+        <div class="cmp-grid">
+          <div class="field"><label>Complainant${req}</label><input id="cmcnm" style="width:100%" placeholder="Enter complainant full name"></div>
+          <div class="field"><label>Complaint against${req}</label>${sel('cmagainst',['Insurer','TPA','Broker','Internal Team','Vendor'],'','Select')}</div>
           <div class="field"><label>Existing Customer</label>${sel('cmexist',['Yes','No'],'Yes')}</div>
-          <div class="field"><label>Email ID <span style="color:var(--danger)">*</span></label><input id="cmcem" style="width:100%" placeholder="name@company.com"></div>
-          <div class="field" style="grid-column:span 2"><label>Mobile Number</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">${sel('cmcc',['United Arab Emirates (+971)','India (+91)','United Kingdom (+44)','USA (+1)'],'United Arab Emirates (+971)')}<input id="cmcph" style="width:100%" placeholder="Number"></div></div>
-          <div class="field" style="grid-column:span 2"><label>Customer Name <span class="muted" style="font-weight:400">(Entity)</span></label><select id="cment" style="width:100%"><option value="">— Search entity —</option>${clients.map(e=>`<option value="${e.id}" ${P&&P.entity_id===e.id?'selected':''}>${e.name}</option>`).join('')}</select></div>
-          <div class="field"><label>Line of Business</label>${sel('cmlob',['Corporate Risk','People Solutions','Motor'],'',' Select Line ')}</div>
-        </div>
-        <div class="field"><label>Policy No.</label><select id="cmpol" style="width:100%"><option value="">No policies found for selected client</option>${POLICIES.map(p=>`<option value="${p.id}" ${P&&P.id===p.id?'selected':''}>${p.policy_number} — ${p.insured_name}</option>`).join('')}</select></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          <div class="field"><label>Member Name</label><input id="cmmnm" style="width:100%" placeholder="Enter member name (if applicable)"></div>
+          <div class="field"><label>Email ID${req}</label><input id="cmcem" type="email" style="width:100%" placeholder="name@company.com"></div>
+          <div class="field span2"><label>Mobile Number</label><div class="cmp-phone">${sel('cmcc',['United Arab Emirates (+971)','Saudi Arabia (+966)','Qatar (+974)','India (+91)','United Kingdom (+44)','USA (+1)'],'United Arab Emirates (+971)')}<input id="cmcph" type="tel" style="width:100%" placeholder="Number"></div></div>
+          <div class="field span2"><label>Customer Name <span class="muted" style="font-weight:400">(Entity)</span></label>
+            <datalist id="cm-clients">${ENTITIES.filter(e=>e.entity_type==='client').map(e=>`<option value="${escAttr(e.name)}">${escAttr(e.entity_code)}</option>`).join('')}</datalist>
+            <div class="svc-input"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cmentq" list="cm-clients" autocomplete="off" value="${escAttr(ent0?ent0.name:'')}" placeholder="Search entity by name" oninput="cmpResolveEntity()" onchange="cmpResolveEntity()"></div>
+            <input type="hidden" id="cment" value="${ent0?ent0.id:''}"></div>
+          <div class="field"><label>Line of Business</label>${sel('cmlob',['Corporate Risk','People Solutions','Motor'],P?({corporate_risk:'Corporate Risk',people_solutions:'People Solutions',motor:'Motor'}[P.line_of_business]||''):'','Select Line')}</div>
+          <div class="field span3"><label>Policy No.</label>
+            <datalist id="cm-pols"></datalist>
+            <div class="svc-input cmp-pick"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cmpolq" list="cm-pols" autocomplete="off" value="${escAttr(P?P.policy_number+' — '+P.insured_name:'')}" oninput="cmpResolvePolicy()" onchange="cmpResolvePolicy()"><span class="cmp-pick-tag">Select</span></div>
+            <input type="hidden" id="cmpol" value="${P?P.id:''}"></div>
+          <div class="field span2"><label>Member Name</label><input id="cmmnm" style="width:100%" placeholder="Enter member name (if applicable)"></div>
           <div class="field"><label>Member Number</label><input id="cmmno" style="width:100%" placeholder="Enter"></div>
         </div>
       </div>
       <div id="cmp-resolution" class="cmppanel" style="display:none">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div class="cmp-grid">
           <div class="field"><label>Workflow Status</label>${sel('cmst',['Open','In Progress','Resolved','Closed'],'Open')}</div>
-          <div class="field"><label>Complaint Recipient <span style="color:var(--danger)">*</span></label>${sel('cmrecip',['Complaints Governance Desk','Customer Service','Claims Desk','Finance Desk'],'Complaints Governance Desk')}</div>
+          <div class="field"><label>Complaint Recipient${req}</label>${sel('cmrecip',['Complaints Governance Desk','Customer Service','Claims Desk','Finance Desk'],'Complaints Governance Desk')}</div>
           <div class="field"><label>Department Head</label><input style="width:100%" value="" placeholder="Auto-filled from Department" disabled></div>
-          <div class="field"><label>Complaint Owner <span class="muted" style="font-weight:400">(Optional)</span></label>${sel('cmown',['Unassigned (set by HOD / Champion)','Rima Zoghby','Suchith Lal','Kestutis Naureckas','Sumit Kapur'],'Unassigned (set by HOD / Champion)')}<div class="muted" style="font-size:11px;margin-top:4px">Set by HOD / champion, or pick an internal recipient as owner.</div></div>
+          <div class="field"><label>Complaint Owner <span class="muted" style="font-weight:400">(Optional)</span></label>${sel('cmown',['Unassigned (set by HOD / Champion)','Rima Zoghby','Suchith Lal','Kestutis Naureckas','Sumit Kapur'],'Unassigned (set by HOD / Champion)')}<div class="cmp-help">Set by HOD / champion, or pick an internal recipient as owner.</div></div>
           <div class="field"><label>Complaint resolution date</label><input id="cmtgt" type="date" style="width:100%"></div>
-          <div class="field"><label>Level of client satisfaction <span style="color:var(--danger)">*</span></label>${sel('cmsat',['Pending Feedback','Very Satisfied','Satisfied','Neutral','Dissatisfied'],'Pending Feedback')}</div>
+          <div class="field"><label>Level of client satisfaction${req}</label>${sel('cmsat',['Pending Feedback','Very Satisfied','Satisfied','Neutral','Dissatisfied'],'Pending Feedback')}</div>
           <div class="field"><label>Registration TAT</label><input style="width:100%" value="0 Days" disabled></div>
           <div class="field"><label>Resolution TAT</label><input style="width:100%" value="Pending" disabled></div>
+          <div class="field span3"><label>Resolution</label><textarea id="cmresn" rows="3" style="width:100%" placeholder="Record corrective actions taken, settlement/credit note details, or closure remarks…"></textarea></div>
         </div>
-        <div class="field"><label>Resolution</label><textarea id="cmresn" rows="3" style="width:100%" placeholder="Record corrective actions taken, settlement/credit note details, or closure remarks…"></textarea></div>
       </div>
-      <div class="toolbar" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
-        <a class="btn secondary" onclick="closeOv()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> Cancel</a><div class="spacer"></div>
-        <button class="btn secondary" id="cmnext" onclick="cmpNext()">Next Section</button>
-        <button class="btn" onclick="saveComplaint(${pid||'null'})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save Complaint</button>
-      </div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn secondary" id="cmnext" onclick="cmpNext()">Next Section</button>
+      <button type="button" class="btn" onclick="saveComplaint(${pid||'null'})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save Complaint</button>
     </div>`;
-  _ov(html,900); setCmpTab('details');
+  const ov=_ov(html,820); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card','cmp-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  cmpFillPolicies(); setCmpTab('details');
+}
+// Customer Name search -> entity id; refresh that customer's policies
+function cmpResolveEntity(){
+  const q=((document.getElementById('cmentq')||{}).value||'').trim().toLowerCase();
+  const e=q?ENTITIES.find(x=>(x.name||'').toLowerCase()===q||(x.entity_code||'').toLowerCase()===q):null;
+  const h=document.getElementById('cment'); if(h) h.value=e?e.id:'';
+  cmpFillPolicies();
+}
+function cmpFillPolicies(){
+  const eid=+((document.getElementById('cment')||{}).value||0);
+  const list=POLICIES.filter(p=>!eid||p.entity_id===eid);
+  const dl=document.getElementById('cm-pols'); if(dl) dl.innerHTML=list.map(p=>`<option value="${escAttr(p.policy_number+' — '+p.insured_name)}"></option>`).join('');
+  const inp=document.getElementById('cmpolq'); if(inp) inp.placeholder = eid&&!list.length ? 'No policies found for selected client' : 'Search policy number';
+  const h=document.getElementById('cmpol'); if(h&&h.value&&!list.some(p=>p.id===+h.value)){ h.value=''; if(inp) inp.value=''; }
+}
+function cmpResolvePolicy(){
+  const q=((document.getElementById('cmpolq')||{}).value||'').trim().toLowerCase();
+  const p=q?POLICIES.find(x=>(x.policy_number+' — '+x.insured_name).toLowerCase()===q||x.policy_number.toLowerCase()===q):null;
+  const h=document.getElementById('cmpol'); if(h) h.value=p?p.id:'';
 }
 function setCmpTab(k){ cmpTab=k; CMP_TABS.forEach(t=>{ const tab=document.getElementById('cmt-'+t),pan=document.getElementById('cmp-'+t); if(tab)tab.classList.toggle('active',t===k); if(pan)pan.style.display=(t===k)?'':'none'; }); const nx=document.getElementById('cmnext'); if(nx) nx.style.display=(k==='resolution')?'none':''; }
 function cmpNext(){ const i=CMP_TABS.indexOf(cmpTab); if(i<CMP_TABS.length-1) setCmpTab(CMP_TABS[i+1]); }
