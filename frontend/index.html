@@ -276,6 +276,10 @@ code { background: #eef2f7; padding: 1px 6px; border-radius: 5px; font-size: 12.
 .ent-card .svc-clr:hover { background: #eef2f7; color: var(--heading); }
 .ent-card .svc-clr .ic { width: 13px; height: 13px; }
 .ent-card .svc-input input:placeholder-shown + .svc-clr { display: none; }
+.ent-card .ent-body label.ent-check { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 26px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ent-card .ent-check input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--brand); cursor: pointer; }
+.ent-card .ent-body #epa-q { height: 36px; font-weight: 400; }
+.ent-card .field-hint { color: var(--danger); font-size: 12px; margin-top: 5px; min-height: 0; }
 
 
 .doc-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border-soft); }
@@ -1462,7 +1466,7 @@ function viewEntityDetail(){
           <table><thead><tr><th></th><th>Visible for Client</th><th>Handler</th><th>Manager</th></tr></thead><tbody>
           ${ENT_SVC_ROLES.map(role=>{const t=svcOf(role);return `<tr><td style="font-weight:700;text-transform:uppercase;font-size:11px;color:var(--muted)">${role}</td><td><span class="badge ${t.visible_to_client?'approved':'draft'}">${t.visible_to_client?'Yes':'No'}</span></td><td>${t.handler||'—'}</td><td>${t.manager||'—'}</td></tr>`;}).join('')}
           </tbody></table></div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Entity Relationship<div class="spacer"></div><a class="btn sm secondary" onclick="openEntity(${e.id})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Entity Relationship<div class="spacer"></div><a class="btn sm secondary" onclick="openEntity(${e.id},\'corporate\')"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</a></div><div class="card-body">
           <div style="border:1px solid var(--border-soft);border-radius:8px;padding:10px 12px"><span class="badge open" style="font-size:10px">${ENT_CLASS_LABEL[cl]}</span> ${cl==='group'?'Group Parent':(cl==='subentity'?'Sub Entity':(cl==='individual'?'Individual':'Single Standalone Entity'))}</div>
           ${parent?`<p class="muted" style="margin:12px 0 4px;font-size:12px">Parent Entity</p><div><a onclick="viewEntity(${parent.id})"><strong>${parent.entity_code}</strong> — ${parent.name}</a></div>`:''}
           ${subs.length?`<p class="muted" style="margin:12px 0 4px;font-size:12px">Sub Entities (${subs.length})</p>${subs.map(s=>`<div><a onclick="viewEntity(${s.id})"><strong>${s.entity_code}</strong> — ${s.name}</a></div>`).join('')}`:''}
@@ -1601,6 +1605,22 @@ function svcPeople(){ const set=new Set([...PRODUCER_OPTIONS,...CLAIM_HANDLERS,.
   ENTITIES.forEach(e=>(e.servicing_team||[]).forEach(t=>{ if(t.handler) set.add(t.handler); if(t.manager) set.add(t.manager); }));
   return [...set].sort((a,b)=>a.localeCompare(b)); }
 function svcClear(btn){ const i=btn.previousElementSibling; if(i){ i.value=''; i.focus(); } }
+const IND_CLASSES=['Broking','Commercial Trade','Construction & Engineering','Energy','Financial Services','Healthcare','Hospitality','Insurance','Manufacturing','Real Estate','Retail','Sports & Recreation','Technology','Transport'];
+const IND_SEGMENTS=['Cloud Infrastructure & Cybersecurity','Fleet Operations','Freight & Logistics','General Trading & Distribution','Hotels & Resorts','Industrial Equipment','Power Generation','Software & SaaS','Sports Clubs','Taxi & Mobility'];
+function entIndustryOptions(key,base){ const set=new Set(base); ENTITIES.forEach(e=>{ if(e[key]) set.add(e[key]); }); return [...set].sort((a,b)=>a.localeCompare(b)); }
+function pickList(id,arr,val,placeholder){ const list=val&&!arr.includes(val)?[val,...arr]:arr;
+  return `<select id="${id}" style="width:100%"><option value="">${placeholder}</option>`+list.map(o=>`<option value="${escAttr(o)}" ${o===val?'selected':''}>${o}</option>`).join('')+`</select>`; }
+function parentLabel(p){ return p&&p.entity_code?p.entity_code+' — '+p.name:''; }
+function parentCandidates(){ return ENTITIES.filter(p=>p.id!==entFormId); }
+// Parent Entity search: match the typed text to an entity by label, ID, name or trading name.
+function resolveParent(){
+  const q=(document.getElementById('epa-q')||{}).value||'', hid=document.getElementById('epa'), hint=document.getElementById('epa-hint'); if(!hid) return;
+  const t=q.trim().toLowerCase(); let m=null;
+  if(t){ const c=parentCandidates();
+    m=c.find(p=>parentLabel(p).toLowerCase()===t)||c.find(p=>(p.entity_code||'').toLowerCase()===t)||c.find(p=>(p.name||'').toLowerCase()===t)||c.find(p=>(p.trading_name||'').toLowerCase()===t); }
+  hid.value=m?m.id:'';
+  if(hint) hint.textContent = t&&!m ? 'Choose an entity from the list.' : '';
+}
 const ENT_COUNTRIES=['United Arab Emirates','Saudi Arabia','Qatar','Kuwait','Bahrain','Oman','Egypt','Jordan','Lebanon','India','Pakistan','United Kingdom','United States','Singapore','Other'];
 function entityFormCard(e){
   const v=(k)=> e[k]!=null? e[k] : '';
@@ -1640,14 +1660,17 @@ function entityFormCard(e){
             <div class="field"><label>Trade License No</label><input id="etl" style="width:100%" value="${v('trade_license_no')}" placeholder="e.g. CN-1029881"></div>
             <div class="field"><label>Trading Name</label><input id="etn" style="width:100%" value="${v('trading_name')}" placeholder="Defaults from Entity Name"></div>
             <div class="field"><label>TRN Number</label><input id="etrn" style="width:100%" value="${v('trn_number')}" placeholder="e.g. 100234899100003"></div>
-            <div class="field"><label>Industry Class</label><input id="eic" style="width:100%" value="${v('industry_class')}" placeholder="e.g. Commercial Trade"></div>
-            <div class="field"><label>Industry Segment</label><input id="eis" style="width:100%" value="${v('industry_segment')}" placeholder="e.g. General Trading & Distribution"></div>
+            <div class="field"><label>Industry Class</label>${pickList('eic',entIndustryOptions('industry_class',IND_CLASSES),v('industry_class'),'Select industry class')}</div>
+            <div class="field"><label>Industry Segment</label>${pickList('eis',entIndustryOptions('industry_segment',IND_SEGMENTS),v('industry_segment'),'Select industry segment')}</div>
             <div class="field"><label>Domain Name</label><input id="edom" style="width:100%" value="${v('domain_name')}" placeholder="e.g. masdar.ae"></div>
             <div class="field"><label>Corporate Type</label>${opt('ect',['Enterprise','SME','Holding','Subsidiary'],v('corporate_type')||'Enterprise')}</div>
             <div class="field"><label>Number of Lives</label><input id="enl" type="number" style="width:100%" value="${v('number_of_lives')}" placeholder="e.g. 250"></div>
           </div>
-          <div class="field" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="egrp" style="width:auto" ${e.is_group_entity?'checked':''}><label for="egrp" style="margin:0">Is Group Entity</label></div>
-          <div class="field"><label>Parent Entity</label><select id="epa" style="width:100%"><option value="">— none —</option>${ENTITIES.filter(p=>p.id!==entFormId).map(p=>`<option value="${p.id}" ${String(e.parent_id)===String(p.id)?'selected':''}>${p.entity_code} — ${p.name}</option>`).join('')}</select></div>
+          <label class="ent-check"><input type="checkbox" id="egrp" ${e.is_group_entity?'checked':''}> Is Group Entity</label>
+          <div class="field" style="max-width:621px"><label for="epa-q">Parent Entity</label>
+            <datalist id="ent-parents">${parentCandidates().map(p=>`<option value="${escAttr(parentLabel(p))}">${p.trading_name&&p.trading_name!==p.name?escAttr('Trading: '+p.trading_name):''}</option>`).join('')}</datalist>
+            <div class="svc-input"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="epa-q" list="ent-parents" autocomplete="off" value="${escAttr(e.parent_id?parentLabel(ENTITIES.find(x=>x.id===e.parent_id)||{}):'')}" placeholder="Search parent entity by ID, name, or trading name..." oninput="resolveParent()" onchange="resolveParent()"><button type="button" class="svc-clr" tabindex="-1" title="Clear" onmousedown="event.preventDefault()" onclick="svcClear(this);resolveParent()"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <input type="hidden" id="epa" value="${e.parent_id||''}"><div class="field-hint" id="epa-hint"></div></div>
         </div>
         <div class="tab-panel" id="ep-team">
           <datalist id="svc-people">${svcPeople().map(n=>`<option value="${escAttr(n)}">`).join('')}</datalist>
@@ -1670,8 +1693,9 @@ function entityFormCard(e){
 }
 function setEntTab(t){ collectSvc(); entTab=t; showEntTab(); }
 function showEntTab(){ ['details','corporate','team'].forEach(t=>{ const a=$('#et-'+t),p=$('#ep-'+t); if(a)a.classList.toggle('active',t===entTab); if(p)p.classList.toggle('active',t===entTab); });
-  const nx=$('#entnext'); if(nx) nx.style.display = entTab==='team'?'none':'';
-  const sv=$('#entsave'); if(sv) sv.classList.toggle('secondary', entTab!=='team'); }   // last tab: Save is the primary action
+  const last = entFormId || entTab==='team';   // editing: just Save; new entity: Next until the last tab
+  const nx=$('#entnext'); if(nx) nx.style.display = last?'none':'';
+  const sv=$('#entsave'); if(sv) sv.classList.toggle('secondary', !last); }   // last tab: Save is the primary action
 function entNext(){ collectSvc(); entTab = entTab==='details'?'corporate':'team'; showEntTab(); }
 function toggleSvc(i,btn){ entTeam[i].visible_to_client=!entTeam[i].visible_to_client; btn.classList.toggle('on'); }
 function collectSvc(){ entTeam.forEach((t,i)=>{ const h=$('#eh'+i),m=$('#em'+i); if(h)t.handler=h.value; if(m)t.manager=m.value; }); }
@@ -1680,6 +1704,8 @@ function saveEntity(){
   const g=(id)=>{ const el=$('#'+id); return el?el.value:''; };
   const name=g('en').trim();
   if(!name){ entTab='details'; showEntTab(); const ee=$('#ee'); ee.textContent='Entity Name is required.'; ee.classList.remove('hidden'); return; }
+  resolveParent();
+  if(g('epa-q').trim() && !g('epa')){ entTab='corporate'; showEntTab(); const ee=$('#ee'); ee.textContent='Parent Entity: choose an entity from the list, or clear the field.'; ee.classList.remove('hidden'); return; }
   const prev=entFormId?(ENTITIES.find(x=>x.id===entFormId)||{}):{};
   const keep=(id,key,def)=>$('#'+id)?g(id).trim():(prev[key]!=null?prev[key]:def);   // fields no longer on the form keep their value
   const data={name,registration_type:g('ereg'),source:g('esrc'),source_details:g('esrcd'),stage:keep('estg','stage','Account'),account_code:keep('eac','account_code',''),street_address:g('estr'),
