@@ -109,6 +109,9 @@ a:hover { color: var(--brand); text-decoration: underline; }
 .app.nav-collapsed .nav a { justify-content: center; padding: 11px 0; }
 .app.nav-collapsed .nav .nav-ic .ic { width: 1.3em; height: 1.3em; }
 .app.nav-collapsed .nav-collapse svg { transform: rotate(180deg); }
+/* collapsed: the brand cell shrinks to the rail width and shows only the globe mark */
+.app.nav-collapsed .topbar .brandcell { width: 64px; padding: 0; overflow: hidden; justify-content: center; }
+.app.nav-collapsed .topbar .brandcell img { width: 40px; height: 40px; object-fit: none; object-position: -24px -10.5px; }
 
 .topbar .logo-dot {
   width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center;
@@ -3428,9 +3431,10 @@ function viewClaimView(){
             <div><div class="muted" style="font-size:11px;text-transform:uppercase">Period</div><div>${P.inception_date?fmt(P.inception_date)+' – '+fmt(P.expiry_date):'—'}</div></div>
             <div><div class="muted" style="font-size:11px;text-transform:uppercase">Annual Premium</div><div style="font-weight:700">${P.premium?money(P.premium,P.currency):'—'}</div></div>
           </div></div></div>
-        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Covered Entities</div><div class="card-body" style="padding:0"><table><tbody>
-          ${covered.length?covered.map(c=>`<tr><td>${c.name} ${c.code?'<span class="muted" style="font-size:11px">'+c.code+'</span>':''} ${c.primary?'<span class="badge approved" style="font-size:10px">Primary</span>':''}</td></tr>`).join('')
-            :'<tr><td class="muted" style="padding:14px">No covered entities linked.</td></tr>'}</tbody></table></div></div>
+        <div class="card"><div class="card-head"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M9 7h2M9 11h2M9 15h2"/><path d="M19 21V11a1 1 0 0 0-1-1h-2"/></svg> Covered Entities<div class="spacer"></div></div><div class="card-body">
+          ${covered.length?covered.map(c=>{const ce=ENTITIES.find(x=>(c.code&&x.entity_code===c.code)||x.name===c.name);return `<div class="ev-ce" ${ce?`onclick="viewEntity(${ce.id})" style="cursor:pointer" title="Open ${escAttr(c.name)}"`:''}><div class="ev-ce-n">${c.name} ${c.code?`<span class="ev-ce-c">${c.code}</span>`:''} ${c.primary?'<span class="ev-prim">Primary</span>':''}</div></div>`;}).join('')
+            :'<div class="muted" style="font-size:12.5px">No covered entities linked.</div>'}
+        </div></div>
       </div></div>`;
   } else {
     const sizeFmt=(kb)=>kb==null?'—':(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB');
@@ -3521,48 +3525,72 @@ function saveClaimDoc(cid){ const n=(document.getElementById('cldn')||{}).value;
   claimDocSeq++; CLAIMDOCS.push({id:claimDocSeq,claim_id:cid,folder_id:fid?+fid:null,file_name:n||'New Document.pdf',document_type:t||'Other',size_kb:Math.floor(100+Math.random()*2000),uploaded_at:new Date().toISOString().slice(0,10)}); closeOv(); shell(); }
 function editClaimModal(id){
   closeEntMenu();
-  const c = id ? CLAIMS.find(x=>x.id===id) : {policy_id:(POLICIES[0]||{}).id,request_type:'Loss Notification (FNOL)',sub_type:'Initial Submission',claimant_type:'Corporate Insured',nature_of_treatment:'Property & Asset Loss',currency:'USD',status:'in_review'};
-  const P=POLICIES.find(p=>p.id===c.policy_id)||{};
-  const pOpt=POLICIES.map(p=>`<option value="${p.id}" ${p.id==c.policy_id?'selected':''}>${p.policy_number} — ${p.product} (${p.insurer})</option>`).join('');
-  const sel=(opts,v)=>opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
-  _ov(`<div class="card-head"><div><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> ${id?'Edit':'Register'} Claim Request ${id?c.claim_number:''}<br><span class="muted" style="font-weight:400;font-size:11px">Link to a parent policy to pull cover details and capture requester, claimant, and loss information</span></div><div class="spacer"></div><a onclick="closeOv()" style="cursor:pointer;font-size:18px;color:var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
-    <div class="card-body">
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
-        <div class="field" style="margin:0"><label>Linked Policy <span style="color:var(--danger)">*</span></label><select id="clp" style="width:100%">${pOpt}</select></div>
-        <div class="field" style="margin:0"><label>Claim Request #</label><input style="width:100%" value="${id?c.claim_number:'(auto)'}" disabled></div>
+  const today=new Date().toISOString().slice(0,10);
+  const C = id ? CLAIMS.find(x=>x.id===id) : null;
+  const c = C || {request_type:'Loss Notification (FNOL)',sub_type:'Initial Submission',claimant_type:'Corporate Insured',nature_of_treatment:'Property & Asset Loss',currency:'AED',card_number:'n/a',date_of_loss:today,reported_date:today,claim_handler:'Kestutis Naureckas',assigned_adjuster:'Pending Assignment'};
+  const CP = C ? (POLICIES.find(p=>p.id===C.policy_id)||{}) : null;
+  neList=((typeof claimLob!=='undefined'&&claimLob)?POLICIES.filter(p=>p.line_of_business===claimLob):[]).slice(); if(!neList.length) neList=POLICIES.slice();
+  const o=(a,v)=>{ const arr=(v&&!a.includes(v))?[v,...a]:a; return arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join(''); };
+  const ccy=['AED','USD','GBP','EUR','SAR'], cur=c.currency||'AED';
+  const d10=v=>v?String(v).slice(0,10):'';
+  const nm=v=>(v==null||v==='')?'':v;
+  const req='<span style="color:var(--danger)">*</span>';
+  const html=`<div class="ent-head">
+      <div class="ent-head-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+      <div style="min-width:0;flex:1"><div class="ent-title">${C?'Edit Claim Request '+C.claim_number:'Register New Claim Request'}</div><div class="ent-sub">Link to a parent policy to pull cover details and capture requester, claimant, and loss information</div></div>
+      <a class="ent-close" onclick="closeOv()" title="Close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    </div>
+    <div class="card-body ent-body pol-form ne-body">
+      <div class="pf-grid c3">
+        <div class="field" style="grid-column:span 2;position:relative"><label>Linked Policy ${req}</label>
+          ${C?`<div class="ne-lock" title="The linked policy cannot be changed"><span>${CP.policy_number||''} — ${CP.product||''} (${CP.insurer||''})</span><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><input type="hidden" id="ne-pid" value="${C.policy_id}">`:`<div class="ne-pol"><span class="ne-pol-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="ne-polq" autocomplete="off" placeholder="Click to search and select a policy (Required)..." onfocus="nePolList(true)" oninput="document.getElementById('ne-pid').value='';nePolList(true)"><a class="ne-sel" onmousedown="event.preventDefault()" onclick="nePolList()">Select</a></div>
+          <input type="hidden" id="ne-pid"><div class="ne-list hidden" id="ne-list"></div>`}</div>
+        <div class="field"><label>Claim Request #</label><input value="${C?escAttr(C.claim_number):''}" placeholder="Auto generated (e.g. CLPS-26-0001)" disabled></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div class="field"><label>Requester Name</label><input id="clrn" style="width:100%" value="${c.requester_name||''}"></div>
-        <div class="field"><label>Requester Email ID</label><input id="clre" style="width:100%" value="${c.requester_email||''}"></div>
-        <div class="field"><label>Request Type <span style="color:var(--danger)">*</span></label><select id="clrt" style="width:100%">${sel(['Loss Notification (FNOL)','Approval','Reimbursement','Pre-Authorization'],c.request_type)}</select></div>
-        <div class="field"><label>Sub-Type Of Request <span style="color:var(--danger)">*</span></label><select id="clst" style="width:100%">${sel(['Initial Submission','Escalation','Settlement Review','Resubmission'],c.sub_type)}</select></div>
+      <div class="pf-grid c2">
+        <div class="field"><label>Requester Name ${req}</label><input id="clrn" placeholder="e.g. Mahenderkar Sandeep" value="${escAttr(c.requester_name)}"></div>
+        <div class="field"><label>Requester Email ID</label><input id="clre" type="email" placeholder="e.g. name@client.ae" value="${escAttr(c.requester_email)}"></div>
+        <div class="field"><label>Request Type ${req}</label><select id="clrt">${o(['Loss Notification (FNOL)','Approval','Reimbursement','Pre-Authorization'],c.request_type)}</select></div>
+        <div class="field"><label>Sub-Type Of Request ${req}</label><select id="clst">${o(['Initial Submission','Escalation','Settlement Review','Resubmission'],c.sub_type)}</select></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px">
-        <div class="field"><label>Claimant Name</label><input id="clcn" style="width:100%" value="${c.claimant_name||''}"></div>
-        <div class="field"><label>Claimant Type</label><select id="clct" style="width:100%">${sel(['Corporate Insured','Principal','Dependent','Third Party'],c.claimant_type)}</select></div>
-        <div class="field"><label>Card Number</label><input id="clcard" style="width:100%" value="${c.card_number||''}" placeholder="n/a"></div>
-        <div class="field"><label>Nature Of Treatment</label><select id="clnt" style="width:100%">${sel(['Property & Asset Loss','Medical','Dental','Liability','Motor'],c.nature_of_treatment)}</select></div>
+      <div class="ne-box"><div class="pf-grid c4">
+        <div class="field" style="margin-bottom:0"><label>Claimant Name</label><input id="clcn" placeholder="e.g. Mahenderkar Sandeep" value="${escAttr(c.claimant_name)}"></div>
+        <div class="field" style="margin-bottom:0"><label>Claimant Type</label><select id="clct">${o(['Corporate Insured','Principal','Dependent','Third Party'],c.claimant_type)}</select></div>
+        <div class="field" style="margin-bottom:0"><label>Card Number</label><input id="clcard" value="${escAttr(c.card_number)}"></div>
+        <div class="field" style="margin-bottom:0"><label>Nature Of Treatment</label><select id="clnt">${o(['Property & Asset Loss','Medical','Dental','Liability','Motor'],c.nature_of_treatment)}</select></div>
+      </div></div>
+      <div class="pf-grid c3">
+        <div class="field"><label>Incident Date ${req}</label><input id="clid" type="date" value="${d10(c.date_of_loss)}"></div>
+        <div class="field"><label>Reported Date ${req}</label><input id="clrd" type="date" value="${d10(c.reported_date)}"></div>
+        <div class="field"><label>Claim Handler</label><select id="clch">${o(['Kestutis Naureckas','Rima Zoghby','Suchith Lal'],c.claim_handler)}</select></div>
+        <div class="field"><label>Claim Reserve / Amount ${req}</label><div class="rk-pre"><select class="rk-cur ne-cur" id="clcur" onchange="neCcy(this.value)">${o(ccy,cur)}</select><input id="clres" type="number" min="0" step="any" value="${nm(c.reserve_amount)!==''?c.reserve_amount:(nm(c.amount_claimed)!==''?c.amount_claimed:0)}"></div></div>
+        <div class="field"><label>Settled Amount</label><div class="rk-pre"><select class="rk-cur ne-cur" onchange="neCcy(this.value)">${o(ccy,cur)}</select><input id="clset" type="number" min="0" step="any" placeholder="Leave blank if pending" value="${c.amount_approved?c.amount_approved:''}"></div></div>
+        <div class="field"><label>Assigned Loss Adjuster</label><select id="clad">${o(['Pending Assignment','Crawford & Company MENA','Charles Taylor Adjusting','McLarens'],c.assigned_adjuster)}</select></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-        <div class="field"><label>Incident Date <span style="color:var(--danger)">*</span></label><input id="clid" type="date" style="width:100%" value="${c.date_of_loss||''}"></div>
-        <div class="field"><label>Reported Date <span style="color:var(--danger)">*</span></label><input id="clrd" type="date" style="width:100%" value="${c.reported_date||''}"></div>
-        <div class="field"><label>Claim Handler</label><select id="clch" style="width:100%">${sel(['Rima Zoghby','Suchith Lal','Kestutis Naureckas'],c.claim_handler)}</select></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-        <div class="field"><label>Claim Reserve / Amount <span style="color:var(--danger)">*</span></label><input id="clres" type="number" style="width:100%" value="${c.reserve_amount||c.amount_claimed||0}"></div>
-        <div class="field"><label>Settled Amount</label><input id="clset" type="number" style="width:100%" value="${c.amount_approved||''}" placeholder="Leave blank if pending"></div>
-        <div class="field"><label>Assigned Loss Adjuster</label><select id="clad" style="width:100%">${sel(['Crawford & Company MENA','Charles Taylor Adjusting','McLarens','None'],c.assigned_adjuster)}</select></div>
-      </div>
-      <div class="field"><label>Loss Location</label><input id="clloc" style="width:100%" value="${c.loss_location||''}"></div>
-      <div class="field"><label>Request Details</label><textarea id="cldesc" rows="3" style="width:100%">${c.description||''}</textarea></div>
-      <div class="toolbar" style="margin-top:10px;border-top:1px solid var(--border);padding-top:14px"><button class="btn secondary" onclick="closeOv()">Cancel</button><div class="spacer"></div><button class="btn" onclick="saveClaimModal(${id||'null'})"><svg class="ic" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> ${id?'Save Changes':'Register Claim'}</button></div>
-    </div>`,900);
+      <div class="field"><label>Loss Location</label><input id="clloc" placeholder="e.g. Jebel Ali Terminal 2, Dubai" value="${escAttr(c.loss_location)}"></div>
+      <div class="field"><label>Request Details</label><textarea id="cldesc" rows="3" placeholder="Describe the claim request, treatment scope, loss event, and supporting context...">${String(c.description||'').replace(/</g,'&lt;')}</textarea></div>
+      <div id="cl-err" class="hidden" style="color:var(--danger);font-size:12.5px;margin-top:-4px"></div>
+    </div>
+    <div class="toolbar ent-foot">
+      <a class="btn secondary" onclick="closeOv()">Cancel</a><div class="spacer"></div>
+      <button type="button" class="btn" onclick="saveClaimModal(${id||'null'})">${C?'Save Changes':'Register Claim Request'}</button>
+    </div>`;
+  const ov=_ov(html,800); const card=ov.querySelector('.card');
+  if(card){ card.classList.add('ent-card','ent-modal-card','ne-card'); card.style.overflow='hidden'; card.style.maxHeight=''; }
+  ov.addEventListener('mousedown',ev=>{ if(!ev.target.closest('.ne-pol')&&!ev.target.closest('#ne-list')){ const l=document.getElementById('ne-list'); if(l) l.classList.add('hidden'); } });
 }
 function saveClaimModal(id){
-  const g=(x)=>{ const el=document.getElementById(x); return el?el.value:''; };
-  const data={policy_id:+g('clp'),requester_name:g('clrn'),requester_email:g('clre'),request_type:g('clrt'),sub_type:g('clst'),
+  const g=(x)=>((document.getElementById(x)||{}).value||'').trim();
+  const err=document.getElementById('cl-err'); const fail=m=>{ err.textContent=m; err.classList.remove('hidden'); };
+  const pid=+g('ne-pid'); if(!pid) return fail('Select the linked policy.');
+  if(!g('clrn')) return fail('Requester Name is required.');
+  if(!g('clrt')||!g('clst')) return fail('Request Type and Sub-Type Of Request are required.');
+  if(!g('clid')||!g('clrd')) return fail('Incident Date and Reported Date are required.');
+  if(g('clres')===''||+g('clres')<0) return fail('Claim Reserve / Amount is required.');
+  if(g('clre')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('clre'))) return fail('Enter a valid Requester Email ID.');
+  const data={policy_id:pid,requester_name:g('clrn'),requester_email:g('clre'),request_type:g('clrt'),sub_type:g('clst'),
     claimant_name:g('clcn'),claimant_type:g('clct'),card_number:g('clcard'),nature_of_treatment:g('clnt'),
-    date_of_loss:g('clid'),reported_date:g('clrd'),claim_handler:g('clch'),reserve_amount:+(g('clres')||0),amount_claimed:+(g('clres')||0),
+    date_of_loss:g('clid'),reported_date:g('clrd'),claim_handler:g('clch'),currency:g('clcur')||'AED',reserve_amount:+g('clres'),amount_claimed:+g('clres'),
     amount_approved:g('clset')?+g('clset'):0,assigned_adjuster:g('clad'),loss_location:g('clloc'),description:g('cldesc')};
   const P=POLICIES.find(p=>p.id===data.policy_id)||{}; data.cover_type=P.product;
   if(id){ Object.assign(CLAIMS.find(x=>x.id===id),data); }
@@ -3570,6 +3598,7 @@ function saveClaimModal(id){
   closeOv();
   if(id && nav==='claim-view'){ shell(); } else { go('claim-'+claimListLob); }
 }
+
 
 function viewClaimForm(){
   const c = claimFormId ? CLAIMS.find(x=>x.id===claimFormId) : {policy_id:POLICIES[0].id,claim_type:'',date_of_loss:'',reported_date:'',amount_claimed:0,amount_approved:0,status:'open',description:''};
